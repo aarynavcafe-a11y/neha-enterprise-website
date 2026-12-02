@@ -3328,7 +3328,7 @@ async function startServer() {
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim();
     const rawHost = String(req.headers.host || "").toLowerCase().split(":")[0];
-    if (IS_PROD && forwardedProto === "http" && CANONICAL_HTTPS_HOSTS.has(rawHost)) {
+    if (IS_PROD && CANONICAL_HTTPS_HOSTS.has(rawHost) && (forwardedProto === "http" || rawHost === "www.nehaenterpriselkh.in")) {
       res.redirect(301, `https://nehaenterpriselkh.in${req.originalUrl}`);
       return;
     }
