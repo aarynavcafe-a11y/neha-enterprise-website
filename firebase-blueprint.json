@@ -1,0 +1,578 @@
+{
+  "entities": {
+    "Notification": {
+      "title": "Notification",
+      "description": "Verified government job alert, admission notice, scheme update, service announcement, or automatic service price change alert.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 4000
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "govt_job",
+            "bihar_govt",
+            "central_govt",
+            "exam_recruitment",
+            "online_form",
+            "university_admission",
+            "scholarship",
+            "admit_card",
+            "exam_date",
+            "answer_key",
+            "result_merit",
+            "govt_scheme",
+            "neha_service",
+            "service_rate_update",
+            "offer_announcement"
+          ]
+        },
+        "jobCategory": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "eligibility": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "qualification": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "vacancyInfo": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "applicationStartDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "examDate": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "importantDates": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "applicationFee": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "officialSourceUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "officialPdfUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "applicationUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "attachmentUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["pending_verification", "verified", "rejected"]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "pending_verification",
+            "approved",
+            "scheduled",
+            "published",
+            "expired",
+            "archived"
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "approvedBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "publishDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "publishedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "scheduledFor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "expiryDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "sourceId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "sourceName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "dedupeKey": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "priceChangeOld": {
+          "type": "number"
+        },
+        "priceChangeNew": {
+          "type": "number"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "description",
+        "category",
+        "verificationStatus",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationSource": {
+      "title": "NotificationSource",
+      "description": "Official government RSS feed, API, recruitment board, or university portal monitored for Pending Verification updates.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "department": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "sourceType": {
+          "type": "string",
+          "enum": ["rss_feed", "authorized_api", "official_portal", "university_feed"]
+        },
+        "url": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 500
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "lastFetchedAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "lastStatus": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "sourceType", "url", "category", "enabled", "createdAt", "updatedAt"]
+    },
+    "NotificationSubscription": {
+      "title": "NotificationSubscription",
+      "description": "Consenting customer web push, Android PWA push, email, or WhatsApp alert subscription.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["web_push", "pwa_push", "email", "whatsapp"]
+        },
+        "pushPermission": {
+          "type": "string",
+          "enum": ["default", "granted", "denied", "unsupported"]
+        },
+        "fcmToken": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "consentGranted": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "channel", "consentGranted", "active", "createdAt", "updatedAt"]
+    },
+    "CustomerNotificationPreference": {
+      "title": "CustomerNotificationPreference",
+      "description": "Customer category opt-ins, delivery channel settings, and read notification IDs.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "optedIn": {
+          "type": "boolean"
+        },
+        "webPushEnabled": {
+          "type": "boolean"
+        },
+        "pwaPushEnabled": {
+          "type": "boolean"
+        },
+        "emailEnabled": {
+          "type": "boolean"
+        },
+        "whatsappEnabled": {
+          "type": "boolean"
+        },
+        "categories": {
+          "type": "array"
+        },
+        "readNotificationIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "optedIn", "categories", "createdAt", "updatedAt"]
+    },
+    "NotificationDeliveryLog": {
+      "title": "NotificationDeliveryLog",
+      "description": "Server-verified delivery log per notification campaign and channel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notificationId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "campaignId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["in_app", "web_push", "pwa_push", "email", "whatsapp"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["delivered", "queued", "skipped_unconfigured", "failed"]
+        },
+        "recipientCount": {
+          "type": "number"
+        },
+        "deliveredCount": {
+          "type": "number"
+        },
+        "failedCount": {
+          "type": "number"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "sentBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "notificationId",
+        "channel",
+        "status",
+        "recipientCount",
+        "deliveredCount",
+        "failedCount",
+        "sentBy",
+        "createdAt"
+      ]
+    },
+    "NotificationCampaign": {
+      "title": "NotificationCampaign",
+      "description": "Admin publish, schedule, resend, or automatic price update notification campaign.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "notificationId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["immediate", "scheduled", "resend", "auto_price_update"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["scheduled", "sent", "failed", "cancelled"]
+        },
+        "targetSubscriberCount": {
+          "type": "number"
+        },
+        "deliveredCount": {
+          "type": "number"
+        },
+        "failedCount": {
+          "type": "number"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "notificationId",
+        "title",
+        "category",
+        "mode",
+        "status",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "NotificationCategory": {
+      "title": "NotificationCategory",
+      "description": "Master catalog of notification alert categories.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "labelEn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "labelHi": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "group": {
+          "type": "string",
+          "enum": ["jobs_exams", "education_schemes", "neha_updates"]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "sortOrder": {
+          "type": "number"
+        }
+      },
+      "required": ["id", "labelEn", "labelHi", "group", "active", "sortOrder"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized NEHA ENTERPRISE admin user directory.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "super_admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Published alerts (publicly readable only when published & verified) and admin-managed draft/pending/archived alerts."
+    },
+    "/notification_sources/{sourceId}": {
+      "schema": { "$ref": "#/entities/NotificationSource" },
+      "description": "Admin-managed official government RSS feeds, APIs, and portal sources."
+    },
+    "/notification_subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/NotificationSubscription" },
+      "description": "Customer push/channel subscriptions isolated per owner UID and admin."
+    },
+    "/customer_notification_preferences/{preferenceId}": {
+      "schema": { "$ref": "#/entities/CustomerNotificationPreference" },
+      "description": "Customer category opt-ins and read-state preferences isolated per owner UID and admin."
+    },
+    "/notification_delivery_logs/{logId}": {
+      "schema": { "$ref": "#/entities/NotificationDeliveryLog" },
+      "description": "Admin-only notification delivery logs across channels."
+    },
+    "/notification_campaigns/{campaignId}": {
+      "schema": { "$ref": "#/entities/NotificationCampaign" },
+      "description": "Admin-only notification publish, schedule, resend, and price-update campaign records."
+    },
+    "/notification_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/NotificationCategory" },
+      "description": "Publicly readable catalog of notification categories managed by Admin."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized NEHA ENTERPRISE admin role documents."
+    }
+  }
+}

@@ -1,0 +1,377 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVE HELPERS ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'nehaenterpriselkh@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNumber(data, field) {
+      return !(field in data) || data[field] == null || (data[field] is number);
+    }
+
+    // --- VALIDATION BLUEPRINTS (PILLAR 2) ---
+
+    function isValidNotification(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'description', 'category', 'verificationStatus',
+          'status', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'description', 'category', 'jobCategory', 'department',
+          'eligibility', 'qualification', 'vacancyInfo', 'applicationStartDate',
+          'lastDate', 'examDate', 'importantDates', 'applicationFee',
+          'officialSourceUrl', 'officialPdfUrl', 'applicationUrl', 'attachmentUrl',
+          'verificationStatus', 'status', 'createdBy', 'approvedBy',
+          'publishDate', 'publishedAt', 'scheduledFor', 'expiryDate',
+          'sourceId', 'sourceName', 'dedupeKey', 'priceChangeOld', 'priceChangeNew',
+          'serviceId', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 240 &&
+        data.description is string && data.description.size() >= 5 && data.description.size() <= 4000 &&
+        data.category in [
+          'govt_job', 'bihar_govt', 'central_govt', 'exam_recruitment', 'online_form',
+          'university_admission', 'scholarship', 'admit_card', 'exam_date', 'answer_key',
+          'result_merit', 'govt_scheme', 'neha_service', 'service_rate_update', 'offer_announcement'
+        ] &&
+        data.verificationStatus in ['pending_verification', 'verified', 'rejected'] &&
+        data.status in [
+          'draft', 'pending_verification', 'approved', 'scheduled', 'published', 'expired', 'archived'
+        ] &&
+        data.createdBy is string && data.createdBy.size() >= 2 && data.createdBy.size() <= 120 &&
+        data.createdAt is string && data.createdAt.size() >= 10 && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() >= 10 && data.updatedAt.size() <= 40 &&
+        isOptionalString(data, 'jobCategory', 80) &&
+        isOptionalString(data, 'department', 200) &&
+        isOptionalString(data, 'eligibility', 500) &&
+        isOptionalString(data, 'qualification', 300) &&
+        isOptionalString(data, 'vacancyInfo', 200) &&
+        isOptionalString(data, 'applicationStartDate', 40) &&
+        isOptionalString(data, 'lastDate', 40) &&
+        isOptionalString(data, 'examDate', 60) &&
+        isOptionalString(data, 'importantDates', 1000) &&
+        isOptionalString(data, 'applicationFee', 300) &&
+        isOptionalString(data, 'officialSourceUrl', 500) &&
+        isOptionalString(data, 'officialPdfUrl', 500) &&
+        isOptionalString(data, 'applicationUrl', 500) &&
+        isOptionalString(data, 'attachmentUrl', 500) &&
+        isOptionalString(data, 'approvedBy', 120) &&
+        isOptionalString(data, 'publishDate', 40) &&
+        isOptionalString(data, 'publishedAt', 40) &&
+        isOptionalString(data, 'scheduledFor', 40) &&
+        isOptionalString(data, 'expiryDate', 40) &&
+        isOptionalString(data, 'sourceId', 128) &&
+        isOptionalString(data, 'sourceName', 200) &&
+        isOptionalString(data, 'dedupeKey', 180) &&
+        isOptionalString(data, 'serviceId', 100) &&
+        isOptionalNumber(data, 'priceChangeOld') &&
+        isOptionalNumber(data, 'priceChangeNew');
+    }
+
+    function isValidSource(data) {
+      return data.keys().hasAll([
+          'id', 'name', 'sourceType', 'url', 'category', 'enabled', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'name', 'department', 'sourceType', 'url', 'category', 'enabled',
+          'lastFetchedAt', 'lastStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        data.sourceType in ['rss_feed', 'authorized_api', 'official_portal', 'university_feed'] &&
+        data.url is string && data.url.size() >= 10 && data.url.size() <= 500 &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 60 &&
+        data.enabled is bool &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40 &&
+        isOptionalString(data, 'department', 160) &&
+        isOptionalString(data, 'lastFetchedAt', 40) &&
+        isOptionalString(data, 'lastStatus', 120);
+    }
+
+    function isValidSubscription(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'channel', 'consentGranted', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'customerName', 'customerPhone', 'channel', 'pushPermission',
+          'fcmToken', 'consentGranted', 'active', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.channel in ['web_push', 'pwa_push', 'email', 'whatsapp'] &&
+        data.consentGranted is bool &&
+        data.active is bool &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40 &&
+        isOptionalString(data, 'customerName', 120) &&
+        isOptionalString(data, 'customerPhone', 20) &&
+        isOptionalString(data, 'fcmToken', 400) &&
+        (!('pushPermission' in data) || data.pushPermission in ['default', 'granted', 'denied', 'unsupported']);
+    }
+
+    function isValidPreference(data) {
+      return data.keys().hasAll(['id', 'userId', 'optedIn', 'categories', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'customerName', 'customerPhone', 'email', 'whatsappNumber',
+          'optedIn', 'webPushEnabled', 'pwaPushEnabled', 'emailEnabled', 'whatsappEnabled',
+          'categories', 'readNotificationIds', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.userId) &&
+        data.optedIn is bool &&
+        data.categories is list && data.categories.size() <= 30 &&
+        (data.categories.size() == 0 || data.categories[0] is string) &&
+        (!('readNotificationIds' in data) || (
+          data.readNotificationIds is list &&
+          data.readNotificationIds.size() <= 200 &&
+          (data.readNotificationIds.size() == 0 || data.readNotificationIds[0] is string)
+        )) &&
+        (!('webPushEnabled' in data) || data.webPushEnabled is bool) &&
+        (!('pwaPushEnabled' in data) || data.pwaPushEnabled is bool) &&
+        (!('emailEnabled' in data) || data.emailEnabled is bool) &&
+        (!('whatsappEnabled' in data) || data.whatsappEnabled is bool) &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        data.updatedAt is string && data.updatedAt.size() <= 40 &&
+        isOptionalString(data, 'customerName', 120) &&
+        isOptionalString(data, 'customerPhone', 20) &&
+        isOptionalString(data, 'email', 160) &&
+        isOptionalString(data, 'whatsappNumber', 20);
+    }
+
+    function isValidDeliveryLog(data) {
+      return data.keys().hasAll([
+          'id', 'notificationId', 'channel', 'status', 'recipientCount',
+          'deliveredCount', 'failedCount', 'sentBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'notificationId', 'campaignId', 'channel', 'status',
+          'recipientCount', 'deliveredCount', 'failedCount', 'detail', 'sentBy', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.notificationId) &&
+        data.channel in ['in_app', 'web_push', 'pwa_push', 'email', 'whatsapp'] &&
+        data.status in ['delivered', 'queued', 'skipped_unconfigured', 'failed'] &&
+        data.recipientCount is number && data.recipientCount >= 0 &&
+        data.deliveredCount is number && data.deliveredCount >= 0 &&
+        data.failedCount is number && data.failedCount >= 0 &&
+        data.sentBy is string && data.sentBy.size() <= 120 &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        isOptionalString(data, 'campaignId', 128) &&
+        isOptionalString(data, 'detail', 500);
+    }
+
+    function isValidCampaign(data) {
+      return data.keys().hasAll([
+          'id', 'notificationId', 'title', 'category', 'mode', 'status', 'createdBy', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'notificationId', 'title', 'category', 'mode', 'status',
+          'targetSubscriberCount', 'deliveredCount', 'failedCount', 'createdBy', 'createdAt'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.notificationId) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 240 &&
+        data.category is string && data.category.size() <= 60 &&
+        data.mode in ['immediate', 'scheduled', 'resend', 'auto_price_update'] &&
+        data.status in ['scheduled', 'sent', 'failed', 'cancelled'] &&
+        data.createdBy is string && data.createdBy.size() <= 120 &&
+        data.createdAt is string && data.createdAt.size() <= 40 &&
+        isOptionalNumber(data, 'targetSubscriberCount') &&
+        isOptionalNumber(data, 'deliveredCount') &&
+        isOptionalNumber(data, 'failedCount');
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'labelEn', 'labelHi', 'group', 'active', 'sortOrder']) &&
+        data.keys().hasOnly(['id', 'labelEn', 'labelHi', 'group', 'active', 'sortOrder']) &&
+        isValidId(data.id) &&
+        data.labelEn is string && data.labelEn.size() >= 2 && data.labelEn.size() <= 120 &&
+        data.labelHi is string && data.labelHi.size() >= 2 && data.labelHi.size() <= 120 &&
+        data.group in ['jobs_exams', 'education_schemes', 'neha_updates'] &&
+        data.active is bool &&
+        data.sortOrder is number;
+    }
+
+    function isValidAdminDoc(data) {
+      return data.keys().hasAll(['uid', 'email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 160 &&
+        data.role in ['admin', 'super_admin'] &&
+        data.createdAt is string && data.createdAt.size() <= 40;
+    }
+
+    // --- COLLECTION RULES ---
+
+    // 1. Notifications: Public reads ONLY verified & published alerts; Admin manages all.
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (
+        (existing().status == 'published' && existing().verificationStatus == 'verified') ||
+        isAdmin()
+      );
+      allow list: if (existing().status == 'published' && existing().verificationStatus == 'verified') || isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        incoming().id == notificationId && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(notificationId) && isValidNotification(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(notificationId) && isAdmin();
+    }
+
+    // 2. Notification Sources: Admin-only
+    match /notification_sources/{sourceId} {
+      allow get: if isVerifiedUser() && isValidId(sourceId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(sourceId) && isValidSource(incoming()) &&
+        incoming().id == sourceId && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(sourceId) && isValidSource(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(sourceId) && isAdmin();
+    }
+
+    // 3. Notification Subscriptions (PII isolated to owner or Admin)
+    match /notification_subscriptions/{subscriptionId} {
+      allow get: if isSignedIn() && isValidId(subscriptionId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(subscriptionId) && isValidSubscription(incoming()) &&
+        incoming().id == subscriptionId && incoming().userId == request.auth.uid;
+      allow update: if isVerifiedUser() && isValidId(subscriptionId) && isValidSubscription(incoming()) && (
+        (
+          existing().userId == request.auth.uid &&
+          incoming().userId == existing().userId &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerName', 'customerPhone', 'channel', 'pushPermission', 'fcmToken',
+            'consentGranted', 'active', 'updatedAt'
+          ])
+        ) || isAdmin()
+      );
+      allow delete: if isVerifiedUser() && isValidId(subscriptionId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // 4. Customer Notification Preferences (PII isolated to owner or Admin)
+    match /customer_notification_preferences/{preferenceId} {
+      allow get: if isSignedIn() && isValidId(preferenceId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().userId == request.auth.uid || isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(preferenceId) && isValidPreference(incoming()) &&
+        incoming().id == preferenceId && incoming().userId == request.auth.uid;
+      allow update: if isVerifiedUser() && isValidId(preferenceId) && isValidPreference(incoming()) && (
+        (
+          existing().userId == request.auth.uid &&
+          incoming().userId == existing().userId &&
+          incoming().id == existing().id &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerName', 'customerPhone', 'email', 'whatsappNumber',
+            'optedIn', 'webPushEnabled', 'pwaPushEnabled', 'emailEnabled', 'whatsappEnabled',
+            'categories', 'readNotificationIds', 'updatedAt'
+          ])
+        ) || isAdmin()
+      );
+      allow delete: if isVerifiedUser() && isValidId(preferenceId) && (
+        existing().userId == request.auth.uid || isAdmin()
+      );
+    }
+
+    // 5. Notification Delivery Logs: Admin-only (append-only; updates forbidden)
+    match /notification_delivery_logs/{logId} {
+      allow get: if isVerifiedUser() && isValidId(logId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(logId) && isValidDeliveryLog(incoming()) &&
+        incoming().id == logId && isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(logId) && isAdmin();
+    }
+
+    // 6. Notification Campaigns: Admin-only
+    match /notification_campaigns/{campaignId} {
+      allow get: if isVerifiedUser() && isValidId(campaignId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(campaignId) && isValidCampaign(incoming()) &&
+        incoming().id == campaignId && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(campaignId) && isValidCampaign(incoming()) &&
+        incoming().id == existing().id && incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'targetSubscriberCount', 'deliveredCount', 'failedCount'
+        ]) && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(campaignId) && isAdmin();
+    }
+
+    // 7. Notification Categories: Public read, Admin write
+    match /notification_categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if existing().active == true || isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().id == categoryId && isAdmin();
+      allow update: if isVerifiedUser() && isValidId(categoryId) && isValidCategory(incoming()) &&
+        incoming().id == existing().id && isAdmin();
+      allow delete: if isVerifiedUser() && isValidId(categoryId) && isAdmin();
+    }
+
+    // 8. Admins directory: Bootstrapped admin only
+    match /admins/{adminUid} {
+      allow get: if isVerifiedUser() && isValidId(adminUid) && (
+        isBootstrappedAdmin() || request.auth.uid == adminUid
+      );
+      allow list: if isBootstrappedAdmin();
+      allow create: if isBootstrappedAdmin() && isValidId(adminUid) && isValidAdminDoc(incoming()) &&
+        incoming().uid == adminUid;
+      allow update: if isBootstrappedAdmin() && isValidId(adminUid) && isValidAdminDoc(incoming()) &&
+        incoming().uid == existing().uid && incoming().createdAt == existing().createdAt;
+      allow delete: if isBootstrappedAdmin() && isValidId(adminUid);
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+  }
+}

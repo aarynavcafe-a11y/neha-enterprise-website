@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>NEHA ENTERPRISE, LAUKAHA — Trusted Digital Technology & Public Service Platform</title>
+    <meta
+      name="description"
+      content="NEHA ENTERPRISE, LAUKAHA (Est. 02 October 2005) — हर जरूरत का डिजिटल समाधान, भरोसे के साथ हर कदम। Online government services, PAN & taxation, Bihar land records, printing, and doorstep IT support."
+    />
+    <meta
+      property="og:title"
+      content="NEHA ENTERPRISE, LAUKAHA — Trusted Digital Service Partner Since 2005"
+    />
+    <meta
+      property="og:description"
+      content="आपके हर डिजिटल काम का, अब स्मार्ट समाधान। सरकारी सेवाएं, ऑनलाइन आवेदन, डिजिटल डॉक्यूमेंटेशन और टेक्निकल सपोर्ट—विश्वास के साथ।"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://nehaenterpriselkh.in" />
+    <link rel="canonical" href="https://nehaenterpriselkh.in" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#060D21" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="NEHA" />
+    <meta name="msapplication-TileColor" content="#060D21" />
+    <meta name="msapplication-TileImage" content="/pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <link
+      rel="icon"
+      type="image/jpeg"
+      href="/assets/aistudio/NEHA_ENTERPRISE_LOGO_studio_logo_a860fd39.jpg"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('neha-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+
+        // Capture genuine browser PWA installability event before React mounts
+        window.__nehaDeferredInstallPrompt = null;
+        window.__nehaAppInstalled = false;
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          window.__nehaDeferredInstallPrompt = e;
+        });
+        window.addEventListener('appinstalled', function () {
+          window.__nehaAppInstalled = true;
+          window.__nehaDeferredInstallPrompt = null;
+        });
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F4F8FF] text-slate-900 antialiased selection:bg-cyan-500/20 selection:text-[#050C24] dark:bg-[#040A1A] dark:text-slate-100 dark:selection:bg-cyan-400/30 dark:selection:text-cyan-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

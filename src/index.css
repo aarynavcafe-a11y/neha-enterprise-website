@@ -1,0 +1,114 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-padding-top: 5.25rem;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Optical Devanagari line-height protection so Hindi matras never clip or collide */
+  html[lang='hi'] h1 {
+    line-height: 1.26;
+  }
+  html[lang='hi'] h2,
+  html[lang='hi'] h3 {
+    line-height: 1.32;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #06B6D4;
+    outline-offset: 2px;
+  }
+
+  /* Subtle futuristic cyan-blue architectural grid */
+  .bg-tech-grid {
+    background-image:
+      linear-gradient(to right, rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 189, 248, 0.09) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* Subtle light-canvas dot grid for crisp architectural depth */
+  .bg-light-grid {
+    background-image:
+      radial-gradient(rgba(29, 78, 216, 0.1) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* Clean scrollbar hide for mobile category rails */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Crisp printable receipt mode: hides site chrome & prints only the official receipt card */
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .neha-printable-receipt,
+  .neha-printable-receipt * {
+    visibility: visible !important;
+  }
+  .neha-printable-receipt {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    padding: 20px !important;
+    width: 100% !important;
+    max-width: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+  .neha-no-print {
+    display: none !important;
+  }
+}
+

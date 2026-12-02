@@ -1,0 +1,6 @@
+{
+  "name": "Neha Enterprise, Laukaha",
+  "description": "Digital Service Centre and Cyber Cafe in Laukaha, Madhubani, Bihar. Online government forms, RTPS, land records, printing, photo studio, and doorstep computer repair.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
