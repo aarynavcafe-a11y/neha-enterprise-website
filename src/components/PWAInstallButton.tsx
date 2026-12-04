@@ -64,7 +64,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
           ? 'mt-3 inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-50 px-4 text-xs font-semibold text-[#0E7490] transition-colors hover:bg-cyan-100 disabled:cursor-wait disabled:opacity-70 dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200'
           : variant === 'footer'
             ? 'inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-cyan-400/35 bg-cyan-400/15 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 transition-colors hover:bg-cyan-400/25 disabled:cursor-wait disabled:opacity-70'
-            : 'hidden h-10 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-cyan-500/35 bg-cyan-50/90 px-2.5 text-xs font-semibold text-[#0B3B6B] transition-colors hover:border-[#06B6D4] hover:bg-cyan-100/80 disabled:cursor-wait disabled:opacity-70 sm:inline-flex xl:px-3 dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:border-cyan-300';
+            : 'hidden h-9 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-cyan-500/35 bg-cyan-50/90 px-2 text-[11px] font-semibold text-[#0B3B6B] transition-colors hover:border-[#06B6D4] hover:bg-cyan-100/80 disabled:cursor-wait disabled:opacity-70 sm:inline-flex 2xl:px-3 2xl:text-xs dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:border-cyan-300';
 
   const activePlatform: 'android' | 'windows' | 'ios' =
     guideTab === 'ios' ? 'ios' : guideTab === 'android' ? 'android' : 'windows';
@@ -75,6 +75,8 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
         type="button"
         onClick={handleClick}
         disabled={isPrompting}
+        aria-label={label}
+        title={label}
         className={buttonClasses}
       >
         <Download
