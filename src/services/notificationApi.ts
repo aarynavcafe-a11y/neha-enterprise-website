@@ -1,4 +1,4 @@
-import type { AdminNotificationDashboardData, CustomerNotificationPreferenceRecord, CustomerProfile, JobAlertCategoryId, NotificationCampaignRecord, NotificationCategoryId, NotificationChannelConfigStatus, NotificationDeliveryLogRecord, NotificationRecord, NotificationSourceRecord, NotificationSourceType, PushPermissionState } from '../types.ts';
+import type { AdminNotificationDashboardData, CustomerNotificationPreferenceRecord, CustomerProfile, JobAlertCategoryId, NotificationCampaignRecord, NotificationCategoryId, NotificationCategoryMeta, NotificationChannelConfigStatus, NotificationDeliveryLogRecord, NotificationRecord, NotificationSourceRecord, NotificationSourceType, PushPermissionState } from '../types.ts';
 import {
   DEFAULT_CUSTOMER_CATEGORIES,
 } from '../data/notificationCatalog';
@@ -284,18 +284,25 @@ export interface UpsertNotificationPayload {
   category: NotificationCategoryId;
   jobCategory?: JobAlertCategoryId;
   department?: string;
+  district?: string;
   eligibility?: string;
   qualification?: string;
+  ageLimit?: string;
   vacancyInfo?: string;
   applicationStartDate?: string;
   lastDate?: string;
   examDate?: string;
   importantDates?: string;
+  importantInstructions?: string;
   applicationFee?: string;
   officialSourceUrl?: string;
   officialPdfUrl?: string;
+  uploadedPdfName?: string;
   applicationUrl?: string;
+  admitCardResultUrl?: string;
   attachmentUrl?: string;
+  isLatest?: boolean;
+  isImportant?: boolean;
   verificationStatus?: 'pending_verification' | 'verified';
   publishDate?: string;
   scheduledFor?: string;
@@ -363,7 +370,16 @@ export async function updateAdminNotification(
 export async function runAdminNotificationAction(
   token: string,
   id: string,
-  action: 'verify' | 'approve' | 'publish' | 'schedule' | 'expire' | 'archive' | 'reject' | 'resend',
+  action:
+    | 'verify'
+    | 'approve'
+    | 'publish'
+    | 'unpublish'
+    | 'schedule'
+    | 'expire'
+    | 'archive'
+    | 'reject'
+    | 'resend',
   extra?: { scheduledFor?: string }
 ): Promise<{
   notification: NotificationRecord;
@@ -511,4 +527,73 @@ export async function testAdminSmtpEmail(
     body: JSON.stringify(payload),
   });
   return parseJson<{ ok: boolean; message: string }>(res);
+}
+
+export async function uploadAdminNotificationPdf(
+  token: string,
+  fileName: string,
+  base64Data: string
+): Promise<{ url: string; fileName: string; sizeBytes: number }> {
+  const res = await fetch('/api/admin/notifications/upload-pdf', {
+    method: 'POST',
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ fileName, base64Data }),
+  });
+  return parseJson<{ url: string; fileName: string; sizeBytes: number }>(res);
+}
+
+export async function deleteAdminNotificationSource(
+  token: string,
+  sourceId: string
+): Promise<{ deletedSourceId: string }> {
+  const res = await fetch(`/api/admin/notifications/sources/${encodeURIComponent(sourceId)}`, {
+    method: 'DELETE',
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      Accept: 'application/json',
+    },
+  });
+  return parseJson<{ deletedSourceId: string }>(res);
+}
+
+export async function toggleAdminNotificationCategory(
+  token: string,
+  categoryId: NotificationCategoryId,
+  active: boolean
+): Promise<{ categories: NotificationCategoryMeta[] }> {
+  const res = await fetch(`/api/admin/notifications/categories/${encodeURIComponent(categoryId)}`, {
+    method: 'PATCH',
+    cache: 'no-store',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({ active }),
+  });
+  return parseJson<{ categories: NotificationCategoryMeta[] }>(res);
+}
+
+export async function fetchPublicNotificationBySlug(
+  slugOrId: string
+): Promise<NotificationRecord | null> {
+  try {
+    const res = await fetch(
+      `/api/public/notifications/item/${encodeURIComponent(slugOrId)}`,
+      { cache: 'no-store', headers: { Accept: 'application/json' } }
+    );
+    if (!res.ok) return null;
+    const ct = res.headers.get('content-type') || '';
+    if (!ct.includes('application/json')) return null;
+    const data = (await res.json()) as { notification?: NotificationRecord };
+    return data.notification || null;
+  } catch {
+    return null;
+  }
 }

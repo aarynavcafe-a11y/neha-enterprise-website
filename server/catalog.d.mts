@@ -10,9 +10,11 @@ import type {
   NotificationSourceRecord,
   NotificationStatus,
   NotificationVerificationStatus,
+  OfficialPortalDirectoryItem,
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
+  PortalSectionMeta,
   PricingApprovalStatus,
   PricingMasterItem,
   PricingType,
@@ -68,6 +70,10 @@ export declare function formatINR(amount: number): string;
 
 export declare const NOTIFICATION_CATEGORIES: NotificationCategoryMeta[];
 export declare const JOB_ALERT_CATEGORIES: JobCategoryMeta[];
+export declare const PORTAL_SECTIONS: PortalSectionMeta[];
+export declare const BIHAR_DISTRICTS: string[];
+export declare const QUALIFICATION_OPTIONS: string[];
+export declare const OFFICIAL_PORTAL_DIRECTORY: OfficialPortalDirectoryItem[];
 export declare const ALL_NOTIFICATION_CATEGORY_IDS: NotificationCategoryId[];
 export declare const DEFAULT_CUSTOMER_CATEGORIES: NotificationCategoryId[];
 export declare const NOTIFICATION_STATUS_LABELS: Record<NotificationStatus, BilingualText>;

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import nodemailer from 'nodemailer';
+import express from 'express';
 import type { Express, Request, Response, NextFunction } from 'express';
 import type {
   AdminNotificationDashboardData,
@@ -9,6 +10,7 @@ import type {
   JobAlertCategoryId,
   NotificationCampaignRecord,
   NotificationCategoryId,
+  NotificationCategoryMeta,
   NotificationChannelConfigStatus,
   NotificationDeliveryLogRecord,
   NotificationRecord,
@@ -23,6 +25,7 @@ import {
   ALL_NOTIFICATION_CATEGORY_IDS,
   DEFAULT_CUSTOMER_CATEGORIES,
   JOB_ALERT_CATEGORIES,
+  NOTIFICATION_CATEGORIES,
   createInitialNotificationSources,
 } from './server/catalog.mjs';
 
@@ -34,6 +37,7 @@ interface NotificationStoreFile {
   preferences: CustomerNotificationPreferenceRecord[];
   deliveryLogs: NotificationDeliveryLogRecord[];
   campaigns: NotificationCampaignRecord[];
+  categoryOverrides?: Record<string, boolean>;
 }
 
 export interface AdminAuthedRequest extends Request {
@@ -63,25 +67,66 @@ const PERMITTED_OFFICIAL_HOST_SUFFIXES = [
   '.edu.in',
   'ibps.in',
   'sbi.co.in',
+  'biharcetbed-lnmu.in',
+  'secondary.biharboardonline.com',
+  'biharboardonline.com',
   'rrbcdg.gov.in',
+  'rrbpatna.gov.in',
   'bpsc.bihar.gov.in',
+  'bssc.bihar.gov.in',
+  'btsc.bihar.gov.in',
+  'csbc.bihar.gov.in',
+  'bpssc.bihar.gov.in',
+  'bceceboard.bihar.gov.in',
+  'biharboardonline.bihar.gov.in',
+  'state.bihar.gov.in',
   'ssc.gov.in',
   'upsc.gov.in',
-  'csbc.bihar.gov.in',
-  'bceceboard.bihar.gov.in',
   'pib.gov.in',
   'lnmu.ac.in',
+  'brabu.ac.in',
+  'pup.ac.in',
+  'ppup.ac.in',
+  'magadhuniversity.ac.in',
+  'vksu.ac.in',
+  'mungeruniversity.ac.in',
+  'purneauniversity.ac.in',
+  'bnmu.ac.in',
   'scholarships.gov.in',
+  'pmsonline.bih.nic.in',
+  'employmentnews.gov.in',
+  'indiapostgdsonline.gov.in',
 ];
+
+const INTERNAL_PDF_URL_REGEX = /^\/api\/public\/notifications\/pdf\/pdf-[a-f0-9-]{8,36}\.pdf$/i;
+const SAFE_PDF_FILENAME_REGEX = /^pdf-[a-f0-9-]{8,36}\.pdf$/i;
+const MAX_PDF_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 
 function sanitizeText(val: unknown, maxLen: number): string {
   if (typeof val !== 'string') return '';
   return val.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, maxLen);
 }
 
+function makeNotificationSlug(title: string, id: string): string {
+  const base = title
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 72)
+    .replace(/^-|-$/g, '');
+  const shortId = id.replace(/[^a-z0-9]/gi, '').slice(-6).toLowerCase() || 'update';
+  return base ? `${base}-${shortId}` : `update-${shortId}`;
+}
+
 function sanitizeOptionalUrl(val: unknown, maxLen = 500): string | undefined {
   const raw = sanitizeText(val, maxLen);
   if (!raw) return undefined;
+  if (INTERNAL_PDF_URL_REGEX.test(raw)) {
+    return raw;
+  }
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
@@ -433,14 +478,25 @@ export function createNotificationEngine(dataDir: string) {
         ...initialSources.filter((s) => !existingSourceIds.has(s.id)),
       ];
 
+      const notifications = (Array.isArray(parsed.notifications) ? parsed.notifications : []).map(
+        (n) => ({
+          ...n,
+          slug: n.slug || makeNotificationSlug(n.title || 'update', n.id || 'item'),
+        })
+      );
+
       return {
         version: 1,
-        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+        notifications,
         sources: mergedSources,
         subscriptions: Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [],
         preferences: Array.isArray(parsed.preferences) ? parsed.preferences : [],
         deliveryLogs: Array.isArray(parsed.deliveryLogs) ? parsed.deliveryLogs : [],
         campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
+        categoryOverrides:
+          parsed.categoryOverrides && typeof parsed.categoryOverrides === 'object'
+            ? parsed.categoryOverrides
+            : {},
       };
     } catch {
       return createEmptyStore();
@@ -861,6 +917,21 @@ export function createNotificationEngine(dataDir: string) {
     return { created: true, notification: record };
   }
 
+  function getManagedCategories(): NotificationCategoryMeta[] {
+    const overrides = store.categoryOverrides || {};
+    return NOTIFICATION_CATEGORIES.map((cat) => ({
+      ...cat,
+      active: typeof overrides[cat.id] === 'boolean' ? overrides[cat.id] : cat.active,
+    }));
+  }
+
+  function getPublishedNotifications(): NotificationRecord[] {
+    processScheduledAndExpired();
+    return store.notifications.filter(
+      (n) => n.status === 'published' && n.verificationStatus === 'verified'
+    );
+  }
+
   function buildAdminDashboard(): AdminNotificationDashboardData {
     processScheduledAndExpired();
 
@@ -887,6 +958,7 @@ export function createNotificationEngine(dataDir: string) {
     return {
       notifications: store.notifications,
       sources: store.sources,
+      categories: getManagedCategories(),
       preferences: store.preferences,
       subscriptions: store.subscriptions,
       deliveryLogs: store.deliveryLogs,
@@ -911,6 +983,8 @@ export function createNotificationEngine(dataDir: string) {
     app: Express,
     requireAdmin: (req: AdminAuthedRequest, res: Response, next: NextFunction) => void
   ): void {
+    const pdfUploadDir = path.resolve(dataDir, 'uploads', 'pdfs');
+
     // Periodic schedule/expiry processor every 30s
     const timer = setInterval(() => {
       processScheduledAndExpired();
@@ -922,14 +996,48 @@ export function createNotificationEngine(dataDir: string) {
     // --- PUBLIC / CUSTOMER ROUTES ---
 
     app.get('/api/public/notifications', (_req, res) => {
-      processScheduledAndExpired();
-      const published = store.notifications.filter(
-        (n) => n.status === 'published' && n.verificationStatus === 'verified'
-      );
+      const published = getPublishedNotifications();
       res.json({
         notifications: published,
+        categories: getManagedCategories(),
         channelConfig: getChannelConfig(),
       });
+    });
+
+    app.get('/api/public/notifications/pdf/:filename', (req, res) => {
+      const filename = sanitizeText(req.params.filename, 100);
+      if (!SAFE_PDF_FILENAME_REGEX.test(filename)) {
+        res.status(400).json({ error: 'Invalid PDF filename.' });
+        return;
+      }
+      const targetPath = path.resolve(pdfUploadDir, filename);
+      if (!targetPath.startsWith(pdfUploadDir + path.sep) || !fs.existsSync(targetPath)) {
+        res.status(404).json({ error: 'Official PDF file not found.' });
+        return;
+      }
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.sendFile(targetPath);
+    });
+
+    app.get('/api/public/notifications/item/:slugOrId', (req, res) => {
+      const key = sanitizeText(req.params.slugOrId, 160).toLowerCase();
+      if (!key) {
+        res.status(400).json({ error: 'Notification identifier is required.' });
+        return;
+      }
+      const published = getPublishedNotifications();
+      const found =
+        published.find(
+          (n) => (n.slug || '').toLowerCase() === key || n.id.toLowerCase() === key
+        ) || null;
+      if (!found) {
+        res.status(404).json({ error: 'Notification not found.' });
+        return;
+      }
+      res.json({ notification: found });
     });
 
     app.get('/api/public/notifications/preferences', (req, res) => {
@@ -1172,6 +1280,7 @@ export function createNotificationEngine(dataDir: string) {
       const officialSourceUrl = sanitizeOptionalUrl(body.officialSourceUrl);
       const officialPdfUrl = sanitizeOptionalUrl(body.officialPdfUrl);
       const applicationUrl = sanitizeOptionalUrl(body.applicationUrl);
+      const admitCardResultUrl = sanitizeOptionalUrl(body.admitCardResultUrl);
       const attachmentUrl = sanitizeOptionalUrl(body.attachmentUrl);
 
       if (body.officialSourceUrl && !officialSourceUrl) {
@@ -1179,11 +1288,15 @@ export function createNotificationEngine(dataDir: string) {
         return;
       }
       if (body.officialPdfUrl && !officialPdfUrl) {
-        res.status(400).json({ error: 'Official PDF URL must be a valid http(s) URL.' });
+        res.status(400).json({ error: 'Official PDF URL must be a valid http(s) URL or uploaded PDF.' });
         return;
       }
       if (body.applicationUrl && !applicationUrl) {
         res.status(400).json({ error: 'Official Apply URL must be a valid http(s) URL.' });
+        return;
+      }
+      if (body.admitCardResultUrl && !admitCardResultUrl) {
+        res.status(400).json({ error: 'Admit Card / Result URL must be a valid http(s) URL.' });
         return;
       }
 
@@ -1250,25 +1363,34 @@ export function createNotificationEngine(dataDir: string) {
         status = 'approved';
       }
 
+      const newId = `ntf-${crypto.randomUUID().slice(0, 10)}`;
       const created: NotificationRecord = {
-        id: `ntf-${crypto.randomUUID().slice(0, 10)}`,
+        id: newId,
+        slug: makeNotificationSlug(title, newId),
         title,
         description,
         category,
         jobCategory,
         department,
+        district: sanitizeText(body.district, 80) || undefined,
         eligibility: sanitizeText(body.eligibility, 500) || undefined,
         qualification: sanitizeText(body.qualification, 300) || undefined,
+        ageLimit: sanitizeText(body.ageLimit, 200) || undefined,
         vacancyInfo: sanitizeText(body.vacancyInfo, 200) || undefined,
         applicationStartDate: sanitizeText(body.applicationStartDate, 40) || undefined,
         lastDate: sanitizeText(body.lastDate, 40) || undefined,
         examDate: sanitizeText(body.examDate, 60) || undefined,
         importantDates: sanitizeText(body.importantDates, 1000) || undefined,
+        importantInstructions: sanitizeText(body.importantInstructions, 2000) || undefined,
         applicationFee: sanitizeText(body.applicationFee, 300) || undefined,
         officialSourceUrl,
         officialPdfUrl,
+        uploadedPdfName: sanitizeText(body.uploadedPdfName, 160) || undefined,
         applicationUrl,
+        admitCardResultUrl,
         attachmentUrl,
+        isLatest: body.isLatest === true,
+        isImportant: body.isImportant === true,
         verificationStatus,
         status,
         createdBy: actor,
@@ -1358,11 +1480,16 @@ export function createNotificationEngine(dataDir: string) {
         'applicationUrl' in body
           ? sanitizeOptionalUrl(body.applicationUrl)
           : current.applicationUrl;
+      const admitCardResultUrl =
+        'admitCardResultUrl' in body
+          ? sanitizeOptionalUrl(body.admitCardResultUrl)
+          : current.admitCardResultUrl;
       const attachmentUrl =
         'attachmentUrl' in body ? sanitizeOptionalUrl(body.attachmentUrl) : current.attachmentUrl;
 
       const updated: NotificationRecord = {
         ...current,
+        slug: current.slug || makeNotificationSlug(title, current.id),
         title,
         description,
         category,
@@ -1376,6 +1503,10 @@ export function createNotificationEngine(dataDir: string) {
           'department' in body
             ? sanitizeText(body.department, 200) || undefined
             : current.department,
+        district:
+          'district' in body
+            ? sanitizeText(body.district, 80) || undefined
+            : current.district,
         eligibility:
           'eligibility' in body
             ? sanitizeText(body.eligibility, 500) || undefined
@@ -1384,6 +1515,10 @@ export function createNotificationEngine(dataDir: string) {
           'qualification' in body
             ? sanitizeText(body.qualification, 300) || undefined
             : current.qualification,
+        ageLimit:
+          'ageLimit' in body
+            ? sanitizeText(body.ageLimit, 200) || undefined
+            : current.ageLimit,
         vacancyInfo:
           'vacancyInfo' in body
             ? sanitizeText(body.vacancyInfo, 200) || undefined
@@ -1400,14 +1535,25 @@ export function createNotificationEngine(dataDir: string) {
           'importantDates' in body
             ? sanitizeText(body.importantDates, 1000) || undefined
             : current.importantDates,
+        importantInstructions:
+          'importantInstructions' in body
+            ? sanitizeText(body.importantInstructions, 2000) || undefined
+            : current.importantInstructions,
         applicationFee:
           'applicationFee' in body
             ? sanitizeText(body.applicationFee, 300) || undefined
             : current.applicationFee,
         officialSourceUrl,
         officialPdfUrl,
+        uploadedPdfName:
+          'uploadedPdfName' in body
+            ? sanitizeText(body.uploadedPdfName, 160) || undefined
+            : current.uploadedPdfName,
         applicationUrl,
+        admitCardResultUrl,
         attachmentUrl,
+        isLatest: 'isLatest' in body ? body.isLatest === true : current.isLatest,
+        isImportant: 'isImportant' in body ? body.isImportant === true : current.isImportant,
         publishDate:
           'publishDate' in body
             ? sanitizeText(body.publishDate, 40) || undefined
@@ -1542,6 +1688,15 @@ export function createNotificationEngine(dataDir: string) {
           store.campaigns = [campaign, ...store.campaigns].slice(0, 300);
           break;
         }
+        case 'unpublish': {
+          updated = {
+            ...current,
+            status: 'draft',
+            scheduledFor: undefined,
+            updatedAt: nowIso,
+          };
+          break;
+        }
         case 'expire': {
           updated = {
             ...current,
@@ -1602,6 +1757,86 @@ export function createNotificationEngine(dataDir: string) {
       store.notifications.splice(idx, 1);
       saveStore(store);
       res.json({ deletedId: id });
+    });
+
+    // Secure Admin PDF upload (validates %PDF- header, max 5MB, path confinement)
+    app.post(
+      '/api/admin/notifications/upload-pdf',
+      requireAdmin,
+      express.json({ limit: '8mb' }),
+      (req, res) => {
+        const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+          string,
+          unknown
+        >;
+        const rawName = sanitizeText(body.fileName, 140) || 'official-notification.pdf';
+        const rawBase64 = typeof body.base64Data === 'string' ? body.base64Data.trim() : '';
+
+        if (!rawName.toLowerCase().endsWith('.pdf')) {
+          res.status(400).json({ error: 'Only .pdf files are allowed.' });
+          return;
+        }
+        if (!rawBase64) {
+          res.status(400).json({ error: 'PDF file content is required.' });
+          return;
+        }
+
+        const cleanedBase64 = rawBase64.replace(/^data:application\/pdf;base64,/i, '');
+        const buffer = Buffer.from(cleanedBase64, 'base64');
+        if (buffer.length < 16 || buffer.length > MAX_PDF_UPLOAD_BYTES) {
+          res.status(400).json({ error: 'PDF file must be between 16 bytes and 5 MB.' });
+          return;
+        }
+        if (buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+          res.status(400).json({ error: 'Invalid PDF file header. Upload a genuine PDF document.' });
+          return;
+        }
+
+        try {
+          if (!fs.existsSync(pdfUploadDir)) {
+            fs.mkdirSync(pdfUploadDir, { recursive: true });
+          }
+          const storedName = `pdf-${crypto.randomUUID().slice(0, 12)}.pdf`;
+          const targetPath = path.resolve(pdfUploadDir, storedName);
+          if (!targetPath.startsWith(pdfUploadDir + path.sep)) {
+            res.status(400).json({ error: 'Invalid upload destination.' });
+            return;
+          }
+          fs.writeFileSync(targetPath, buffer);
+          const safeDisplayName = rawName.replace(/[^a-zA-Z0-9._\-\s]/g, '').slice(0, 120) || storedName;
+          res.status(201).json({
+            url: `/api/public/notifications/pdf/${storedName}`,
+            fileName: safeDisplayName,
+            sizeBytes: buffer.length,
+          });
+        } catch (err) {
+          console.error('PDF upload failed:', err);
+          res.status(500).json({ error: 'Failed to store uploaded PDF.' });
+        }
+      }
+    );
+
+    // Category visibility management
+    app.patch('/api/admin/notifications/categories/:categoryId', requireAdmin, (req, res) => {
+      const categoryId = sanitizeText(req.params.categoryId, 80);
+      if (!VALID_CATEGORY_IDS.has(categoryId)) {
+        res.status(404).json({ error: 'Notification category not found.' });
+        return;
+      }
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<
+        string,
+        unknown
+      >;
+      if (typeof body.active !== 'boolean') {
+        res.status(400).json({ error: 'active boolean is required.' });
+        return;
+      }
+      store.categoryOverrides = {
+        ...(store.categoryOverrides || {}),
+        [categoryId]: body.active,
+      };
+      saveStore(store);
+      res.json({ categories: getManagedCategories() });
     });
 
     // --- PHASE 4: AUTOMATIC GOVERNMENT SOURCE DISCOVERY ROUTES ---
@@ -1685,6 +1920,18 @@ export function createNotificationEngine(dataDir: string) {
       res.json({ source: store.sources[idx] });
     });
 
+    app.delete('/api/admin/notifications/sources/:sourceId', requireAdmin, (req, res) => {
+      const sourceId = sanitizeText(req.params.sourceId, 128);
+      const idx = store.sources.findIndex((s) => s.id === sourceId);
+      if (idx === -1) {
+        res.status(404).json({ error: 'Source not found.' });
+        return;
+      }
+      store.sources.splice(idx, 1);
+      saveStore(store);
+      res.json({ deletedSourceId: sourceId });
+    });
+
     app.post(
       '/api/admin/notifications/sources/:sourceId/fetch',
       requireAdmin,
@@ -1708,18 +1955,36 @@ export function createNotificationEngine(dataDir: string) {
         try {
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 8000);
-          const response = await fetch(urlCheck.url, {
-            method: 'GET',
-            signal: controller.signal,
-            headers: {
-              'User-Agent': 'NEHA-Enterprise-Alert-Discovery/1.0 (+https://nehaenterpriselkh.in)',
-              Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, application/json;q=0.9, text/html;q=0.5',
-            },
-          });
+          let currentUrl = urlCheck.url;
+          let response: globalThis.Response | null = null;
+          for (let hops = 0; hops < 4; hops++) {
+            const hopCheck = validateOfficialSourceUrl(currentUrl);
+            if (hopCheck.ok === false) {
+              clearTimeout(timeoutId);
+              res.status(400).json({ error: 'Redirected to an unpermitted domain; fetch blocked.' });
+              return;
+            }
+            response = await fetch(hopCheck.url, {
+              method: 'GET',
+              redirect: 'manual',
+              signal: controller.signal,
+              headers: {
+                'User-Agent': 'NEHA-Enterprise-Alert-Discovery/1.0 (+https://nehaenterpriselkh.in)',
+                Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml, application/json;q=0.9, text/html;q=0.5',
+              },
+            });
+            if (response.status >= 300 && response.status < 400) {
+              const loc = response.headers.get('location');
+              if (!loc) break;
+              currentUrl = new URL(loc, hopCheck.url).toString();
+              continue;
+            }
+            break;
+          }
           clearTimeout(timeoutId);
 
-          if (!response.ok) {
-            const statusMsg = `Official server returned HTTP ${response.status}. Verify manually at the official URL.`;
+          if (!response || !response.ok) {
+            const statusMsg = `Official server returned HTTP ${response ? response.status : 'Error'}. Verify manually at the official URL.`;
             store.sources[idx] = {
               ...source,
               lastFetchedAt: nowIso,
@@ -1775,8 +2040,10 @@ export function createNotificationEngine(dataDir: string) {
             }
 
             // Strictly stored as Pending Verification — NEVER auto-published!
+            const srcNotifId = `ntf-src-${crypto.randomUUID().slice(0, 10)}`;
             const pendingRecord: NotificationRecord = {
-              id: `ntf-src-${crypto.randomUUID().slice(0, 10)}`,
+              id: srcNotifId,
+              slug: makeNotificationSlug(entry.title, srcNotifId),
               title: entry.title,
               description: entry.description,
               category: source.category,
@@ -1925,5 +2192,6 @@ export function createNotificationEngine(dataDir: string) {
     registerRoutes,
     createAutoPriceUpdateNotification,
     buildAdminDashboard,
+    getPublishedNotifications,
   };
 }

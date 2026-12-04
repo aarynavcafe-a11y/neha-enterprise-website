@@ -1676,30 +1676,648 @@ var NOTIFICATION_CATEGORIES = [
     active: true
   },
   {
+    id: "private_job",
+    label: { en: "Private Jobs (Bihar & India)", hi: "\u092A\u094D\u0930\u093E\u0907\u0935\u0947\u091F \u091C\u0949\u092C (\u092C\u093F\u0939\u093E\u0930 \u0935 \u092D\u093E\u0930\u0924)" },
+    group: "jobs_exams",
+    sortOrder: 16,
+    active: true
+  },
+  {
+    id: "board_exam",
+    label: { en: "Board Exams (BSEB Matric & Inter)", hi: "\u092C\u094B\u0930\u094D\u0921 \u092A\u0930\u0940\u0915\u094D\u0937\u093E (BSEB \u092E\u0948\u091F\u094D\u0930\u093F\u0915 \u0935 \u0907\u0902\u091F\u0930)" },
+    group: "education_schemes",
+    sortOrder: 17,
+    active: true
+  },
+  {
+    id: "entrance_exam",
+    label: { en: "Entrance Exams (BCECE / ITI / CET-B.Ed)", hi: "\u092A\u094D\u0930\u0935\u0947\u0936 \u092A\u0930\u0940\u0915\u094D\u0937\u093E (BCECE / ITI / CET-B.Ed)" },
+    group: "education_schemes",
+    sortOrder: 18,
+    active: true
+  },
+  {
+    id: "university_update",
+    label: { en: "Bihar University Updates", hi: "\u092C\u093F\u0939\u093E\u0930 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0905\u092A\u0921\u0947\u091F" },
+    group: "education_schemes",
+    sortOrder: 19,
+    active: true
+  },
+  {
+    id: "competitive_exam",
+    label: { en: "Competitive Exams", hi: "\u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u0940 \u092A\u0930\u0940\u0915\u094D\u0937\u093E\u090F\u0902" },
+    group: "jobs_exams",
+    sortOrder: 20,
+    active: true
+  },
+  {
+    id: "employment_news",
+    label: { en: "Employment News (Rojgar Samachar)", hi: "\u0930\u094B\u091C\u0917\u093E\u0930 \u0938\u092E\u093E\u091A\u093E\u0930" },
+    group: "jobs_exams",
+    sortOrder: 21,
+    active: true
+  },
+  {
     id: "offer_announcement",
     label: { en: "Special Offers & Announcements", hi: "\u0935\u093F\u0936\u0947\u0937 \u0911\u092B\u0930 \u090F\u0935\u0902 \u0918\u094B\u0937\u0923\u093E\u090F\u0902" },
     group: "neha_updates",
-    sortOrder: 15,
+    sortOrder: 22,
     active: true
   }
 ];
 var JOB_ALERT_CATEGORIES = [
-  { id: "upsc", label: { en: "UPSC", hi: "UPSC" }, defaultNotificationCategory: "central_govt" },
   { id: "bpsc", label: { en: "BPSC", hi: "BPSC (\u092C\u093F\u0939\u093E\u0930 \u0932\u094B\u0915 \u0938\u0947\u0935\u093E \u0906\u092F\u094B\u0917)" }, defaultNotificationCategory: "bihar_govt" },
-  { id: "ssc", label: { en: "SSC", hi: "SSC (\u0915\u0930\u094D\u092E\u091A\u093E\u0930\u0940 \u091A\u092F\u0928 \u0906\u092F\u094B\u0917)" }, defaultNotificationCategory: "exam_recruitment" },
-  { id: "railway", label: { en: "Railway", hi: "\u0930\u0947\u0932\u0935\u0947 (RRB / RRC)" }, defaultNotificationCategory: "exam_recruitment" },
-  { id: "banking", label: { en: "Banking", hi: "\u092C\u0948\u0902\u0915\u093F\u0902\u0917 (IBPS / SBI / RBI)" }, defaultNotificationCategory: "exam_recruitment" },
-  { id: "bihar_police", label: { en: "Bihar Police", hi: "\u092C\u093F\u0939\u093E\u0930 \u092A\u0941\u0932\u093F\u0938 (CSBC / BPSSC)" }, defaultNotificationCategory: "bihar_govt" },
-  { id: "teaching_recruitment", label: { en: "Teaching Recruitment", hi: "\u0936\u093F\u0915\u094D\u0937\u0915 \u092D\u0930\u094D\u0924\u0940 (BPSC TRE / KVS)" }, defaultNotificationCategory: "exam_recruitment" },
-  { id: "ctet_stet", label: { en: "CTET / STET", hi: "CTET / \u092C\u093F\u0939\u093E\u0930 STET" }, defaultNotificationCategory: "exam_recruitment" },
-  { id: "defence_recruitment", label: { en: "Defence Recruitment", hi: "\u0930\u0915\u094D\u0937\u093E \u092D\u0930\u094D\u0924\u0940 (Army / Navy / Airforce)" }, defaultNotificationCategory: "central_govt" },
+  { id: "bssc", label: { en: "BSSC", hi: "BSSC (\u092C\u093F\u0939\u093E\u0930 \u0915\u0930\u094D\u092E\u091A\u093E\u0930\u0940 \u091A\u092F\u0928 \u0906\u092F\u094B\u0917)" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "btsc", label: { en: "BTSC (Technical)", hi: "BTSC (\u092C\u093F\u0939\u093E\u0930 \u0924\u0915\u0928\u0940\u0915\u0940 \u0938\u0947\u0935\u093E \u0906\u092F\u094B\u0917)" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "bihar_police", label: { en: "Bihar Police (CSBC / BPSSC)", hi: "\u092C\u093F\u0939\u093E\u0930 \u092A\u0941\u0932\u093F\u0938 (CSBC / BPSSC)" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "bihar_vidhan_sabha", label: { en: "Bihar Vidhan Sabha", hi: "\u092C\u093F\u0939\u093E\u0930 \u0935\u093F\u0927\u093E\u0928 \u0938\u092D\u093E" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "bihar_health", label: { en: "Bihar Health Department", hi: "\u092C\u093F\u0939\u093E\u0930 \u0938\u094D\u0935\u093E\u0938\u094D\u0925\u094D\u092F \u0935\u093F\u092D\u093E\u0917" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "bihar_panchayati_raj", label: { en: "Bihar Panchayati Raj", hi: "\u092C\u093F\u0939\u093E\u0930 \u092A\u0902\u091A\u093E\u092F\u0924\u0940 \u0930\u093E\u091C \u0935\u093F\u092D\u093E\u0917" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "teaching_recruitment", label: { en: "Bihar Education / Teaching (BPSC TRE)", hi: "\u092C\u093F\u0939\u093E\u0930 \u0936\u093F\u0915\u094D\u0937\u0915 \u092D\u0930\u094D\u0924\u0940 (BPSC TRE)" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "ctet_stet", label: { en: "CTET / Bihar STET", hi: "CTET / \u092C\u093F\u0939\u093E\u0930 STET" }, defaultNotificationCategory: "competitive_exam" },
+  { id: "bihar_govt_jobs", label: { en: "Bihar Govt & District Jobs", hi: "\u092C\u093F\u0939\u093E\u0930 \u0938\u0930\u0915\u093E\u0930 \u0935 \u091C\u093F\u0932\u093E \u092D\u0930\u094D\u0924\u0940" }, defaultNotificationCategory: "bihar_govt" },
+  { id: "upsc", label: { en: "UPSC", hi: "UPSC" }, defaultNotificationCategory: "central_govt" },
+  { id: "ssc", label: { en: "SSC", hi: "SSC (\u0915\u0930\u094D\u092E\u091A\u093E\u0930\u0940 \u091A\u092F\u0928 \u0906\u092F\u094B\u0917)" }, defaultNotificationCategory: "central_govt" },
+  { id: "railway", label: { en: "Railway (RRB / RRC)", hi: "\u0930\u0947\u0932\u0935\u0947 (RRB / RRC)" }, defaultNotificationCategory: "central_govt" },
+  { id: "banking", label: { en: "Banking (IBPS / SBI / RBI)", hi: "\u092C\u0948\u0902\u0915\u093F\u0902\u0917 (IBPS / SBI / RBI)" }, defaultNotificationCategory: "central_govt" },
+  { id: "defence_recruitment", label: { en: "Defence (Army / Navy / Airforce)", hi: "\u0930\u0915\u094D\u0937\u093E \u092D\u0930\u094D\u0924\u0940 (Army / Navy / Airforce)" }, defaultNotificationCategory: "central_govt" },
+  { id: "india_post", label: { en: "India Post (GDS)", hi: "\u092D\u093E\u0930\u0924\u0940\u092F \u0921\u093E\u0915 (India Post GDS)" }, defaultNotificationCategory: "central_govt" },
   { id: "central_govt_jobs", label: { en: "Central Government Jobs", hi: "\u0915\u0947\u0902\u0926\u094D\u0930 \u0938\u0930\u0915\u093E\u0930 \u0928\u094C\u0915\u0930\u093F\u092F\u093E\u0902" }, defaultNotificationCategory: "central_govt" },
-  { id: "bihar_govt_jobs", label: { en: "Bihar Government Jobs", hi: "\u092C\u093F\u0939\u093E\u0930 \u0938\u0930\u0915\u093E\u0930 \u0928\u094C\u0915\u0930\u093F\u092F\u093E\u0902" }, defaultNotificationCategory: "bihar_govt" },
-  { id: "university_admissions", label: { en: "University Admissions", hi: "\u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0928\u093E\u092E\u093E\u0902\u0915\u0928" }, defaultNotificationCategory: "university_admission" },
-  { id: "scholarship_applications", label: { en: "Scholarship Applications", hi: "\u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F \u0906\u0935\u0947\u0926\u0928" }, defaultNotificationCategory: "scholarship" },
-  { id: "iti_polytechnic_admissions", label: { en: "ITI / Polytechnic / University Admissions", hi: "ITI / \u092A\u0949\u0932\u093F\u091F\u0947\u0915\u094D\u0928\u093F\u0915 / \u0915\u0949\u0932\u0947\u091C \u0928\u093E\u092E\u093E\u0902\u0915\u0928" }, defaultNotificationCategory: "university_admission" },
+  { id: "private_sector", label: { en: "Private Sector Jobs", hi: "\u092A\u094D\u0930\u093E\u0907\u0935\u0947\u091F \u0938\u0947\u0915\u094D\u091F\u0930 \u091C\u0949\u092C" }, defaultNotificationCategory: "private_job" },
+  { id: "bseb_board", label: { en: "BSEB Bihar Board (10th / 12th)", hi: "\u092C\u093F\u0939\u093E\u0930 \u092C\u094B\u0930\u094D\u0921 (BSEB 10\u0935\u0940\u0902 / 12\u0935\u0940\u0902)" }, defaultNotificationCategory: "board_exam" },
+  { id: "university_admissions", label: { en: "Bihar University Admissions & Exams", hi: "\u092C\u093F\u0939\u093E\u0930 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0928\u093E\u092E\u093E\u0902\u0915\u0928 \u0935 \u092A\u0930\u0940\u0915\u094D\u0937\u093E" }, defaultNotificationCategory: "university_admission" },
+  { id: "iti_polytechnic_admissions", label: { en: "ITI / Polytechnic / Engineering (BCECEB)", hi: "ITI / \u092A\u0949\u0932\u093F\u091F\u0947\u0915\u094D\u0928\u093F\u0915 / \u0907\u0902\u091C\u0940\u0928\u093F\u092F\u0930\u093F\u0902\u0917 (BCECEB)" }, defaultNotificationCategory: "entrance_exam" },
+  { id: "scholarship_applications", label: { en: "Scholarships & Student Credit Card", hi: "\u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F \u0935 \u0938\u094D\u091F\u0942\u0921\u0947\u0902\u091F \u0915\u094D\u0930\u0947\u0921\u093F\u091F \u0915\u093E\u0930\u094D\u0921" }, defaultNotificationCategory: "scholarship" },
   { id: "government_schemes", label: { en: "Government Schemes", hi: "\u0938\u0930\u0915\u093E\u0930\u0940 \u092F\u094B\u091C\u0928\u093E\u090F\u0902" }, defaultNotificationCategory: "govt_scheme" },
   { id: "other_online_applications", label: { en: "Other Online Applications", hi: "\u0905\u0928\u094D\u092F \u0911\u0928\u0932\u093E\u0907\u0928 \u0906\u0935\u0947\u0926\u0928" }, defaultNotificationCategory: "online_form" }
+];
+var PORTAL_SECTIONS = [
+  {
+    id: "latest-updates",
+    label: { en: "Latest Updates", hi: "\u0924\u093E\u091C\u093E \u0905\u092A\u0921\u0947\u091F" },
+    shortLabel: { en: "Latest", hi: "\u0924\u093E\u091C\u093E" },
+    description: {
+      en: "All verified live Bihar government jobs, board & university notices, admit cards, results, and scholarships.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0938\u0930\u0915\u093E\u0930\u0940 \u0928\u094C\u0915\u0930\u0940, \u092C\u094B\u0930\u094D\u0921 \u0935 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0938\u0942\u091A\u0928\u093E, \u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921, \u0930\u093F\u091C\u0932\u094D\u091F \u0914\u0930 \u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F \u0915\u0947 \u0938\u0924\u094D\u092F\u093E\u092A\u093F\u0924 \u0905\u092A\u0921\u0947\u091F\u094D\u0938\u0964"
+    },
+    categories: [
+      "govt_job", "bihar_govt", "central_govt", "private_job", "exam_recruitment",
+      "online_form", "admit_card", "exam_date", "result_merit", "answer_key",
+      "university_admission", "university_update", "board_exam", "entrance_exam",
+      "competitive_exam", "employment_news", "scholarship", "govt_scheme"
+    ],
+    defaultCategory: "bihar_govt",
+    isJobSection: true,
+    isEducationSection: true
+  },
+  {
+    id: "government-jobs",
+    label: { en: "Government Jobs", hi: "\u0938\u0930\u0915\u093E\u0930\u0940 \u0928\u094C\u0915\u0930\u093F\u092F\u093E\u0902" },
+    shortLabel: { en: "Govt Jobs", hi: "\u0938\u0930\u0915\u093E\u0930\u0940 \u091C\u0949\u092C" },
+    description: {
+      en: "BPSC, BSSC, CSBC, BPSSC, BTSC, Bihar Police, Health, Education, Panchayati Raj, SSC, UPSC, Railway, Banking, Defence & India Post.",
+      hi: "BPSC, BSSC, CSBC, BPSSC, BTSC, \u092C\u093F\u0939\u093E\u0930 \u092A\u0941\u0932\u093F\u0938, \u0938\u094D\u0935\u093E\u0938\u094D\u0925\u094D\u092F, \u0936\u093F\u0915\u094D\u0937\u093E, \u092A\u0902\u091A\u093E\u092F\u0924\u0940 \u0930\u093E\u091C, SSC, UPSC, \u0930\u0947\u0932\u0935\u0947, \u092C\u0948\u0902\u0915\u093F\u0902\u0917 \u0935 \u0921\u093E\u0915 \u092D\u0930\u094D\u0924\u0940\u0964"
+    },
+    categories: ["govt_job", "bihar_govt", "central_govt", "exam_recruitment", "online_form"],
+    defaultCategory: "bihar_govt",
+    isJobSection: true,
+    isEducationSection: false
+  },
+  {
+    id: "private-jobs",
+    label: { en: "Private Jobs", hi: "\u092A\u094D\u0930\u093E\u0907\u0935\u0947\u091F \u091C\u0949\u092C" },
+    shortLabel: { en: "Private Jobs", hi: "\u092A\u094D\u0930\u093E\u0907\u0935\u0947\u091F" },
+    description: {
+      en: "Verified private sector job fairs, Rojgar Mela Bihar, and reputable employer openings.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0930\u094B\u091C\u0917\u093E\u0930 \u092E\u0947\u0932\u093E \u0914\u0930 \u0938\u0924\u094D\u092F\u093E\u092A\u093F\u0924 \u092A\u094D\u0930\u093E\u0907\u0935\u0947\u091F \u0915\u0902\u092A\u0928\u0940 \u092D\u0930\u094D\u0924\u0940 \u0938\u0942\u091A\u0928\u093E\u090F\u0902\u0964"
+    },
+    categories: ["private_job"],
+    defaultCategory: "private_job",
+    isJobSection: true,
+    isEducationSection: false
+  },
+  {
+    id: "admit-cards",
+    label: { en: "Admit Cards", hi: "\u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921" },
+    shortLabel: { en: "Admit Cards", hi: "\u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921" },
+    description: {
+      en: "Official exam hall tickets, exam city intimations, and exam date schedules.",
+      hi: "\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u092A\u094D\u0930\u0935\u0947\u0936 \u092A\u0924\u094D\u0930, \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u0936\u0939\u0930 \u0914\u0930 \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u0924\u093F\u0925\u093F \u0938\u0942\u091A\u0928\u093E\u0964"
+    },
+    categories: ["admit_card", "exam_date"],
+    defaultCategory: "admit_card",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "results",
+    label: { en: "Results", hi: "\u092A\u0930\u093F\u0923\u093E\u092E (\u0930\u093F\u091C\u0932\u094D\u091F)" },
+    shortLabel: { en: "Results", hi: "\u0930\u093F\u091C\u0932\u094D\u091F" },
+    description: {
+      en: "Bihar recruitment results, BSEB board results, university semester results, and merit lists.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u092D\u0930\u094D\u0924\u0940 \u0930\u093F\u091C\u0932\u094D\u091F, \u092C\u093F\u0939\u093E\u0930 \u092C\u094B\u0930\u094D\u0921 \u0930\u093F\u091C\u0932\u094D\u091F, \u092F\u0942\u0928\u093F\u0935\u0930\u094D\u0938\u093F\u091F\u0940 \u0938\u0947\u092E\u0947\u0938\u094D\u091F\u0930 \u0930\u093F\u091C\u0932\u094D\u091F \u0935 \u092E\u0947\u0930\u093F\u091F \u0932\u093F\u0938\u094D\u091F\u0964"
+    },
+    categories: ["result_merit"],
+    defaultCategory: "result_merit",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "answer-keys",
+    label: { en: "Answer Keys", hi: "\u0909\u0924\u094D\u0924\u0930 \u0915\u0941\u0902\u091C\u0940" },
+    shortLabel: { en: "Answer Keys", hi: "\u0909\u0924\u094D\u0924\u0930 \u0915\u0941\u0902\u091C\u0940" },
+    description: {
+      en: "Official provisional and final answer keys with objection submission dates.",
+      hi: "\u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u092A\u094D\u0930\u094B\u0935\u093F\u091C\u0928\u0932 \u0935 \u092B\u093E\u0907\u0928\u0932 \u0906\u0902\u0938\u0930 \u0915\u0940 \u0914\u0930 \u0906\u092A\u0924\u094D\u0924\u093F \u0924\u093F\u0925\u093F\u092F\u093E\u0902\u0964"
+    },
+    categories: ["answer_key"],
+    defaultCategory: "answer_key",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "admissions",
+    label: { en: "Admissions", hi: "\u0928\u093E\u092E\u093E\u0902\u0915\u0928 (Admissions)" },
+    shortLabel: { en: "Admissions", hi: "\u0928\u093E\u092E\u093E\u0902\u0915\u0928" },
+    description: {
+      en: "Bihar UG/PG admissions, OFSS Inter admission, ITI, Polytechnic, B.Ed & Engineering counselling.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 UG/PG \u0928\u093E\u092E\u093E\u0902\u0915\u0928, OFSS \u0907\u0902\u091F\u0930, ITI, \u092A\u0949\u0932\u093F\u091F\u0947\u0915\u094D\u0928\u093F\u0915, B.Ed \u0935 \u0907\u0902\u091C\u0940\u0928\u093F\u092F\u0930\u093F\u0902\u0917 \u0915\u093E\u0909\u0902\u0938\u0932\u093F\u0902\u0917\u0964"
+    },
+    categories: ["university_admission"],
+    defaultCategory: "university_admission",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "scholarships",
+    label: { en: "Scholarships", hi: "\u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F" },
+    shortLabel: { en: "Scholarships", hi: "\u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F" },
+    description: {
+      en: "Bihar Post Matric Scholarship, NSP Scholarship, Mukhyamantri Kanya Utthan & Bihar Student Credit Card.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u092A\u094B\u0938\u094D\u091F \u092E\u0948\u091F\u094D\u0930\u093F\u0915 \u0938\u094D\u0915\u0949\u0932\u0930\u0936\u093F\u092A, NSP, \u0915\u0928\u094D\u092F\u093E \u0909\u0924\u094D\u0925\u093E\u0928 \u0935 \u092C\u093F\u0939\u093E\u0930 \u0938\u094D\u091F\u0942\u0921\u0947\u0902\u091F \u0915\u094D\u0930\u0947\u0921\u093F\u091F \u0915\u093E\u0930\u094D\u0921\u0964"
+    },
+    categories: ["scholarship"],
+    defaultCategory: "scholarship",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "entrance-exams",
+    label: { en: "Entrance Exams", hi: "\u092A\u094D\u0930\u0935\u0947\u0936 \u092A\u0930\u0940\u0915\u094D\u0937\u093E\u090F\u0902" },
+    shortLabel: { en: "Entrance", hi: "\u092A\u094D\u0930\u0935\u0947\u0936 \u092A\u0930\u0940\u0915\u094D\u0937\u093E" },
+    description: {
+      en: "BCECE, DCECE Polytechnic, ITICAT, Bihar CET-B.Ed, D.El.Ed, NEET, JEE & CUET entrance notifications.",
+      hi: "BCECE, DCECE \u092A\u0949\u0932\u093F\u091F\u0947\u0915\u094D\u0928\u093F\u0915, ITICAT, Bihar CET-B.Ed, D.El.Ed, NEET, JEE \u0935 CUET\u0964"
+    },
+    categories: ["entrance_exam"],
+    defaultCategory: "entrance_exam",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "board-exams",
+    label: { en: "Board Exams", hi: "\u092C\u094B\u0930\u094D\u0921 \u092A\u0930\u0940\u0915\u094D\u0937\u093E" },
+    shortLabel: { en: "Board Exams", hi: "\u092C\u094B\u0930\u094D\u0921 \u092A\u0930\u0940\u0915\u094D\u0937\u093E" },
+    description: {
+      en: "BSEB Bihar Board Matric (10th) & Intermediate (12th) registration, dummy admit cards, timetables & results.",
+      hi: "BSEB \u092C\u093F\u0939\u093E\u0930 \u092C\u094B\u0930\u094D\u0921 \u092E\u0948\u091F\u094D\u0930\u093F\u0915 (10\u0935\u0940\u0902) \u0935 \u0907\u0902\u091F\u0930 (12\u0935\u0940\u0902) \u092A\u0902\u091C\u0940\u092F\u0928, \u0921\u092E\u0940 \u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921, \u091F\u093E\u0907\u092E-\u091F\u0947\u092C\u0932 \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    categories: ["board_exam"],
+    defaultCategory: "board_exam",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "university-updates",
+    label: { en: "University Updates", hi: "\u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0905\u092A\u0921\u0947\u091F" },
+    shortLabel: { en: "Universities", hi: "\u092F\u0942\u0928\u093F\u0935\u0930\u094D\u0938\u093F\u091F\u0940" },
+    description: {
+      en: "LNMU Darbhanga, BRABU Muzaffarpur, Patna University, Magadh, PPU, VKSU, Munger, Purnea & BNMU updates.",
+      hi: "LNMU \u0926\u0930\u092D\u0902\u0917\u093E, BRABU, \u092A\u091F\u0928\u093E \u092F\u0942\u0928\u093F\u0935\u0930\u094D\u0938\u093F\u091F\u0940, \u092E\u0917\u0927, PPU, VKSU, \u092E\u0941\u0902\u0917\u0947\u0930, \u092A\u0942\u0930\u094D\u0923\u093F\u092F\u093E \u0935 BNMU \u0905\u092A\u0921\u0947\u091F\u0964"
+    },
+    categories: ["university_update", "university_admission"],
+    defaultCategory: "university_update",
+    isJobSection: false,
+    isEducationSection: true
+  },
+  {
+    id: "competitive-exams",
+    label: { en: "Competitive Exams", hi: "\u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u0940 \u092A\u0930\u0940\u0915\u094D\u0937\u093E\u090F\u0902" },
+    shortLabel: { en: "Competitive", hi: "\u092A\u094D\u0930\u0924\u093F\u092F\u094B\u0917\u0940" },
+    description: {
+      en: "BPSC CCE, TRE, STET, CTET, SSC CGL/CHSL/GD, RRB NTPC/Group D, IBPS & UPSC exam notifications.",
+      hi: "BPSC CCE, TRE, STET, CTET, SSC CGL/CHSL/GD, RRB NTPC/Group D, IBPS \u0935 UPSC \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u0938\u0942\u091A\u0928\u093E\u090F\u0902\u0964"
+    },
+    categories: ["competitive_exam", "exam_recruitment"],
+    defaultCategory: "competitive_exam",
+    isJobSection: true,
+    isEducationSection: true
+  },
+  {
+    id: "employment-news",
+    label: { en: "Employment News", hi: "\u0930\u094B\u091C\u0917\u093E\u0930 \u0938\u092E\u093E\u091A\u093E\u0930" },
+    shortLabel: { en: "Employment News", hi: "\u0930\u094B\u091C\u0917\u093E\u0930 \u0938\u092E\u093E\u091A\u093E\u0930" },
+    description: {
+      en: "Weekly Employment News / Rojgar Samachar highlights relevant to Bihar candidates.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0915\u0947 \u0905\u092D\u094D\u092F\u0930\u094D\u0925\u093F\u092F\u094B\u0902 \u0915\u0947 \u0932\u093F\u090F \u0938\u093E\u092A\u094D\u0924\u093E\u0939\u093F\u0915 \u0930\u094B\u091C\u0917\u093E\u0930 \u0938\u092E\u093E\u091A\u093E\u0930 \u0915\u0947 \u092E\u0941\u0916\u094D\u092F \u0905\u092A\u0921\u0947\u091F\u0964"
+    },
+    categories: ["employment_news"],
+    defaultCategory: "employment_news",
+    isJobSection: true,
+    isEducationSection: false
+  },
+  {
+    id: "government-schemes",
+    label: { en: "Government Schemes", hi: "\u0938\u0930\u0915\u093E\u0930\u0940 \u092F\u094B\u091C\u0928\u093E\u090F\u0902" },
+    shortLabel: { en: "Schemes", hi: "\u092F\u094B\u091C\u0928\u093E\u090F\u0902" },
+    description: {
+      en: "Bihar State and Central Government welfare schemes, Udyami Yojana, PM-KISAN, Ayushman & student benefits.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0930\u093E\u091C\u094D\u092F \u0935 \u0915\u0947\u0902\u0926\u094D\u0930 \u0938\u0930\u0915\u093E\u0930 \u0915\u0940 \u0915\u0932\u094D\u092F\u093E\u0923\u0915\u093E\u0930\u0940 \u092F\u094B\u091C\u0928\u093E\u090F\u0902, \u0909\u0926\u094D\u092F\u092E\u0940 \u092F\u094B\u091C\u0928\u093E, PM-KISAN \u0935 \u091B\u093E\u0924\u094D\u0930 \u0932\u093E\u092D\u0964"
+    },
+    categories: ["govt_scheme"],
+    defaultCategory: "govt_scheme",
+    isJobSection: false,
+    isEducationSection: true
+  }
+];
+var BIHAR_DISTRICTS = [
+  "All Bihar",
+  "All India",
+  "Madhubani",
+  "Darbhanga",
+  "Patna",
+  "Araria",
+  "Arwal",
+  "Aurangabad",
+  "Banka",
+  "Begusarai",
+  "Bhagalpur",
+  "Bhojpur",
+  "Buxar",
+  "East Champaran",
+  "Gaya",
+  "Gopalganj",
+  "Jamui",
+  "Jehanabad",
+  "Kaimur",
+  "Katihar",
+  "Khagaria",
+  "Kishanganj",
+  "Lakhisarai",
+  "Madhepura",
+  "Munger",
+  "Muzaffarpur",
+  "Nalanda",
+  "Nawada",
+  "Purnia",
+  "Rohtas",
+  "Saharsa",
+  "Samastipur",
+  "Saran",
+  "Sheikhpura",
+  "Sheohar",
+  "Sitamarhi",
+  "Siwan",
+  "Supaul",
+  "Vaishali",
+  "West Champaran"
+];
+var QUALIFICATION_OPTIONS = [
+  "8th / 10th Pass (Matric)",
+  "12th Pass (Intermediate)",
+  "ITI / Diploma / Polytechnic",
+  "Graduate (BA / BSc / BCom)",
+  "Post Graduate (MA / MSc / MCom)",
+  "B.Ed / D.El.Ed / CTET / STET",
+  "B.Tech / Engineering",
+  "Medical / Nursing / ANM / GNM",
+  "Any / Check Official Notification"
+];
+var OFFICIAL_PORTAL_DIRECTORY = [
+  {
+    id: "dir-bpsc",
+    name: "Bihar Public Service Commission (BPSC)",
+    shortName: "BPSC",
+    group: "bihar_recruitment",
+    url: "https://bpsc.bihar.gov.in/",
+    description: {
+      en: "BPSC CCE, Teacher Recruitment (TRE), Assistant, Judicial & State Civil Services.",
+      hi: "BPSC CCE, \u0936\u093F\u0915\u094D\u0937\u0915 \u092D\u0930\u094D\u0924\u0940 (TRE), \u0938\u0939\u093E\u092F\u0915 \u0935 \u0930\u093E\u091C\u094D\u092F \u0938\u093F\u0935\u093F\u0932 \u0938\u0947\u0935\u093E\u090F\u0902\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-bssc",
+    name: "Bihar Staff Selection Commission (BSSC)",
+    shortName: "BSSC",
+    group: "bihar_recruitment",
+    url: "https://bssc.bihar.gov.in/",
+    description: {
+      en: "Bihar Inter Level, Graduate Level (CGL) & State Clerical recruitments.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0907\u0902\u091F\u0930 \u0938\u094D\u0924\u0930\u0940\u092F, \u0938\u094D\u0928\u093E\u0924\u0915 \u0938\u094D\u0924\u0930\u0940\u092F (CGL) \u0935 \u0915\u0930\u094D\u092E\u091A\u093E\u0930\u0940 \u092D\u0930\u094D\u0924\u0940\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-csbc",
+    name: "Central Selection Board of Constable (CSBC)",
+    shortName: "CSBC",
+    group: "bihar_recruitment",
+    url: "https://csbc.bihar.gov.in/",
+    description: {
+      en: "Bihar Police Constable, Prohibition Constable, Fireman & Home Guard.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u092A\u0941\u0932\u093F\u0938 \u0938\u093F\u092A\u093E\u0939\u0940, \u092E\u0926\u094D\u092F \u0928\u093F\u0937\u0947\u0927, \u0905\u0917\u094D\u0928\u093F\u0936\u092E\u0928 \u0935 \u0939\u094B\u092E\u0917\u093E\u0930\u094D\u0921\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-bpssc",
+    name: "Bihar Police Subordinate Services Commission (BPSSC)",
+    shortName: "BPSSC",
+    group: "bihar_recruitment",
+    url: "https://bpssc.bihar.gov.in/",
+    description: {
+      en: "Bihar Police Sub-Inspector (Daroga), Sergeant & Enforcement SI.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u092A\u0941\u0932\u093F\u0938 \u0926\u0930\u094B\u0917\u093E (SI), \u0938\u093E\u0930\u094D\u091C\u0947\u0902\u091F \u0935 \u092A\u094D\u0930\u0935\u0930\u094D\u0924\u0928 \u0905\u0935\u0930 \u0928\u093F\u0930\u0940\u0915\u094D\u0937\u0915\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-btsc",
+    name: "Bihar Technical Service Commission (BTSC)",
+    shortName: "BTSC",
+    group: "bihar_recruitment",
+    url: "https://btsc.bihar.gov.in/",
+    description: {
+      en: "ANM, Staff Nurse, Junior Engineer, ITI Instructor & Technical Officers.",
+      hi: "ANM, \u0938\u094D\u091F\u093E\u092B \u0928\u0930\u094D\u0938, JE, ITI \u0905\u0928\u0941\u0926\u0947\u0936\u0915 \u0935 \u0924\u0915\u0928\u0940\u0915\u0940 \u092D\u0930\u094D\u0924\u0940\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-state-bihar",
+    name: "Bihar Government Departments & District Portals",
+    shortName: "State Bihar",
+    group: "bihar_recruitment",
+    url: "https://state.bihar.gov.in/",
+    description: {
+      en: "Bihar Health, Education, Panchayati Raj, Vidhan Sabha & 38 District recruitment notices.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0938\u094D\u0935\u093E\u0938\u094D\u0925\u094D\u092F, \u0936\u093F\u0915\u094D\u0937\u093E, \u092A\u0902\u091A\u093E\u092F\u0924\u0940 \u0930\u093E\u091C, \u0935\u093F\u0927\u093E\u0928 \u0938\u092D\u093E \u0935 \u091C\u093F\u0932\u093E \u0938\u0942\u091A\u0928\u093E\u090F\u0902\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-bseb",
+    name: "Bihar School Examination Board (BSEB)",
+    shortName: "BSEB",
+    group: "bihar_education",
+    url: "https://biharboardonline.bihar.gov.in/",
+    description: {
+      en: "Bihar Board Matric (10th), Intermediate (12th), D.El.Ed & STET results and notices.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u092C\u094B\u0930\u094D\u0921 \u092E\u0948\u091F\u094D\u0930\u093F\u0915 (10\u0935\u0940\u0902), \u0907\u0902\u091F\u0930 (12\u0935\u0940\u0902), D.El.Ed \u0935 STET \u0930\u093F\u091C\u0932\u094D\u091F \u0935 \u0938\u0942\u091A\u0928\u093E\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-bseb-secondary",
+    name: "BSEB Secondary / Matric Portal",
+    shortName: "BSEB Matric",
+    group: "bihar_education",
+    url: "https://secondary.biharboardonline.com/",
+    description: {
+      en: "BSEB Matric Registration, Admit Cards, Scrutiny & Compartmental updates.",
+      hi: "BSEB \u092E\u0948\u091F\u094D\u0930\u093F\u0915 \u092A\u0902\u091C\u0940\u092F\u0928, \u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921, \u0938\u094D\u0915\u094D\u0930\u0942\u091F\u0928\u0940 \u0935 \u0915\u092E\u094D\u092A\u093E\u0930\u094D\u091F\u092E\u0947\u0902\u091F\u0932\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-bceceb",
+    name: "BCECEB Bihar (Engineering, Polytechnic & ITI)",
+    shortName: "BCECEB",
+    group: "bihar_education",
+    url: "https://bceceboard.bihar.gov.in/",
+    description: {
+      en: "Bihar Engineering (UGEAC), Polytechnic (DCECE), Paramedical & ITI (ITICAT) admissions.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0907\u0902\u091C\u0940\u0928\u093F\u092F\u0930\u093F\u0902\u0917, \u092A\u0949\u0932\u093F\u091F\u0947\u0915\u094D\u0928\u093F\u0915, \u092A\u0948\u0930\u093E\u092E\u0947\u0921\u093F\u0915\u0932 \u0935 ITI \u0928\u093E\u092E\u093E\u0902\u0915\u0928\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-cetbed",
+    name: "Bihar CET-B.Ed Entrance (LNMU Nodal)",
+    shortName: "CET-B.Ed",
+    group: "bihar_education",
+    url: "https://biharcetbed-lnmu.in/",
+    description: {
+      en: "Combined Entrance Test for 2-Year B.Ed & Shiksha Shastri admissions in Bihar.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 B.Ed \u092A\u094D\u0930\u0935\u0947\u0936 \u092A\u0930\u0940\u0915\u094D\u0937\u093E, \u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921, \u0930\u093F\u091C\u0932\u094D\u091F \u0935 \u0915\u093E\u0909\u0902\u0938\u0932\u093F\u0902\u0917\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-lnmu",
+    name: "Lalit Narayan Mithila University (LNMU) Darbhanga",
+    shortName: "LNMU",
+    group: "bihar_universities",
+    url: "https://lnmu.ac.in/",
+    description: {
+      en: "Madhubani, Darbhanga, Samastipur & Begusarai UG/PG Admissions, Exam Forms & Results.",
+      hi: "\u092E\u0927\u0941\u092C\u0928\u0940, \u0926\u0930\u092D\u0902\u0917\u093E, \u0938\u092E\u0938\u094D\u0924\u0940\u092A\u0941\u0930 \u0935 \u092C\u0947\u0917\u0942\u0938\u0930\u093E\u092F UG/PG \u0928\u093E\u092E\u093E\u0902\u0915\u0928, \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u092B\u0949\u0930\u094D\u092E \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Madhubani"
+  },
+  {
+    id: "dir-brabu",
+    name: "Babasaheb Bhimrao Ambedkar Bihar University (BRABU)",
+    shortName: "BRABU",
+    group: "bihar_universities",
+    url: "https://brabu.ac.in/",
+    description: {
+      en: "Muzaffarpur region UG/PG Merit Lists, Semester Exam Forms & Results.",
+      hi: "\u092E\u0941\u091C\u092B\u094D\u092B\u0930\u092A\u0941\u0930 \u0915\u094D\u0937\u0947\u0924\u094D\u0930 UG/PG \u092E\u0947\u0930\u093F\u091F \u0932\u093F\u0938\u094D\u091F, \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u092B\u0949\u0930\u094D\u092E \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Muzaffarpur"
+  },
+  {
+    id: "dir-pu",
+    name: "Patna University",
+    shortName: "Patna Univ",
+    group: "bihar_universities",
+    url: "https://pup.ac.in/",
+    description: {
+      en: "Patna University Admissions, Entrance Tests & Semester Results.",
+      hi: "\u092A\u091F\u0928\u093E \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0928\u093E\u092E\u093E\u0902\u0915\u0928, \u092A\u094D\u0930\u0935\u0947\u0936 \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Patna"
+  },
+  {
+    id: "dir-ppu",
+    name: "Patliputra University (PPU) Patna",
+    shortName: "PPU Patna",
+    group: "bihar_universities",
+    url: "https://ppup.ac.in/",
+    description: {
+      en: "PPU Patna UG/PG Admission, Registration, Exam Forms & Results.",
+      hi: "\u092A\u093E\u091F\u0932\u093F\u092A\u0941\u0924\u094D\u0930 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u092A\u091F\u0928\u093E \u0928\u093E\u092E\u093E\u0902\u0915\u0928, \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u092B\u0949\u0930\u094D\u092E \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Patna"
+  },
+  {
+    id: "dir-magadh",
+    name: "Magadh University Bodh Gaya",
+    shortName: "Magadh Univ",
+    group: "bihar_universities",
+    url: "https://magadhuniversity.ac.in/",
+    description: {
+      en: "Magadh University UG/PG Notifications, Admit Cards & Results.",
+      hi: "\u092E\u0917\u0927 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u092C\u094B\u0927\u0917\u092F\u093E \u0938\u0942\u091A\u0928\u093E, \u090F\u0921\u092E\u093F\u091F \u0915\u093E\u0930\u094D\u0921 \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Gaya"
+  },
+  {
+    id: "dir-vksu",
+    name: "Veer Kunwar Singh University (VKSU) Ara",
+    shortName: "VKSU Ara",
+    group: "bihar_universities",
+    url: "https://vksu.ac.in/",
+    description: {
+      en: "VKSU Ara UG/PG Admissions, Semester Exams & Merit Lists.",
+      hi: "\u0935\u0940\u0930 \u0915\u0941\u0902\u0935\u0930 \u0938\u093F\u0902\u0939 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0906\u0930\u093E \u0928\u093E\u092E\u093E\u0902\u0915\u0928 \u0935 \u092A\u0930\u0940\u0915\u094D\u0937\u093E\u0964"
+    },
+    districtScope: "Bhojpur"
+  },
+  {
+    id: "dir-munger",
+    name: "Munger University",
+    shortName: "Munger Univ",
+    group: "bihar_universities",
+    url: "https://mungeruniversity.ac.in/",
+    description: {
+      en: "Munger University UG/PG Admissions, Examination Forms & Results.",
+      hi: "\u092E\u0941\u0902\u0917\u0947\u0930 \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0928\u093E\u092E\u093E\u0902\u0915\u0928, \u092A\u0930\u0940\u0915\u094D\u0937\u093E \u092B\u0949\u0930\u094D\u092E \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Munger"
+  },
+  {
+    id: "dir-purnea",
+    name: "Purnea University",
+    shortName: "Purnea Univ",
+    group: "bihar_universities",
+    url: "https://purneauniversity.ac.in/",
+    description: {
+      en: "Purnea University Admissions, Merit Lists & Semester Updates.",
+      hi: "\u092A\u0942\u0930\u094D\u0923\u093F\u092F\u093E \u0935\u093F\u0936\u094D\u0935\u0935\u093F\u0926\u094D\u092F\u093E\u0932\u092F \u0928\u093E\u092E\u093E\u0902\u0915\u0928, \u092E\u0947\u0930\u093F\u091F \u0932\u093F\u0938\u094D\u091F \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Purnia"
+  },
+  {
+    id: "dir-bnmu",
+    name: "Bhupendra Narayan Mandal University (BNMU) Madhepura",
+    shortName: "BNMU",
+    group: "bihar_universities",
+    url: "https://bnmu.ac.in/",
+    description: {
+      en: "BNMU Madhepura, Saharsa & Supaul UG/PG Admissions, Forms & Results.",
+      hi: "BNMU \u092E\u0927\u0947\u092A\u0941\u0930\u093E, \u0938\u0939\u0930\u0938\u093E \u0935 \u0938\u0941\u092A\u094C\u0932 UG/PG \u0928\u093E\u092E\u093E\u0902\u0915\u0928, \u092B\u0949\u0930\u094D\u092E \u0935 \u0930\u093F\u091C\u0932\u094D\u091F\u0964"
+    },
+    districtScope: "Madhepura"
+  },
+  {
+    id: "dir-pms-bihar",
+    name: "Bihar Post Matric Scholarship Portal",
+    shortName: "Bihar PMS",
+    group: "scholarships_schemes",
+    url: "https://pmsonline.bih.nic.in/",
+    description: {
+      en: "SC / ST / BC / EBC Post Matric Scholarship Registration & Verification.",
+      hi: "SC / ST / BC / EBC \u092A\u094B\u0938\u094D\u091F \u092E\u0948\u091F\u094D\u0930\u093F\u0915 \u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F \u0906\u0935\u0947\u0926\u0928 \u0935 \u0938\u094D\u0924\u093F\u0925\u093F\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-nsp",
+    name: "National Scholarship Portal (NSP)",
+    shortName: "NSP",
+    group: "scholarships_schemes",
+    url: "https://scholarships.gov.in/",
+    description: {
+      en: "Central & State Pre-Matric, Post-Matric & Merit-cum-Means Scholarships.",
+      hi: "\u0915\u0947\u0902\u0926\u094D\u0930 \u0935 \u0930\u093E\u091C\u094D\u092F \u091B\u093E\u0924\u094D\u0930\u0935\u0943\u0924\u094D\u0924\u093F \u0906\u0935\u0947\u0926\u0928 \u092A\u094B\u0930\u094D\u091F\u0932\u0964"
+    },
+    districtScope: "All India"
+  },
+  {
+    id: "dir-bscc",
+    name: "Bihar Student Credit Card (MNSSBY)",
+    shortName: "Student Credit Card",
+    group: "scholarships_schemes",
+    url: "https://www.7nishchay-yuvaupmission.bihar.gov.in/",
+    description: {
+      en: "Bihar Student Credit Card, Mukhyamantri Nischay Swayam Sahayata Bhatta & KYP.",
+      hi: "\u092C\u093F\u0939\u093E\u0930 \u0938\u094D\u091F\u0942\u0921\u0947\u0902\u091F \u0915\u094D\u0930\u0947\u0921\u093F\u091F \u0915\u093E\u0930\u094D\u0921, \u0938\u094D\u0935\u092F\u0902 \u0938\u0939\u093E\u092F\u0924\u093E \u092D\u0924\u094D\u0924\u093E \u0935 KYP\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-ssc",
+    name: "Staff Selection Commission (SSC)",
+    shortName: "SSC",
+    group: "central_govt",
+    url: "https://ssc.gov.in/",
+    description: {
+      en: "SSC CGL, CHSL, MTS, GD Constable, CPO & Selection Post recruitments.",
+      hi: "SSC CGL, CHSL, MTS, GD \u0915\u0949\u0928\u094D\u0938\u094D\u091F\u0947\u092C\u0932 \u0935 \u0938\u093F\u0932\u0947\u0915\u094D\u0936\u0928 \u092A\u094B\u0938\u094D\u091F\u0964"
+    },
+    districtScope: "All India"
+  },
+  {
+    id: "dir-upsc",
+    name: "Union Public Service Commission (UPSC)",
+    shortName: "UPSC",
+    group: "central_govt",
+    url: "https://upsc.gov.in/",
+    description: {
+      en: "UPSC Civil Services (IAS/IPS), NDA, CDS, CAPF & IES examinations.",
+      hi: "UPSC \u0938\u093F\u0935\u093F\u0932 \u0938\u0947\u0935\u093E, NDA, CDS, CAPF \u0935 IES \u092A\u0930\u0940\u0915\u094D\u0937\u093E\u090F\u0902\u0964"
+    },
+    districtScope: "All India"
+  },
+  {
+    id: "dir-rrb",
+    name: "Railway Recruitment Board (RRB Patna / Muzaffarpur)",
+    shortName: "Railway RRB",
+    group: "central_govt",
+    url: "https://www.rrbpatna.gov.in/",
+    description: {
+      en: "Railway ALP, Technician, NTPC, JE, RPF & Group D recruitment notices.",
+      hi: "\u0930\u0947\u0932\u0935\u0947 ALP, \u091F\u0947\u0915\u094D\u0928\u0940\u0936\u093F\u092F\u0928, NTPC, JE, RPF \u0935 \u0917\u094D\u0930\u0941\u092A D \u092D\u0930\u094D\u0924\u0940\u0964"
+    },
+    districtScope: "All India"
+  },
+  {
+    id: "dir-indiapost",
+    name: "India Post GDS Online",
+    shortName: "India Post",
+    group: "central_govt",
+    url: "https://indiapostgdsonline.gov.in/",
+    description: {
+      en: "Gramin Dak Sevak (GDS) Bihar Circle recruitment & merit lists.",
+      hi: "\u0917\u094D\u0930\u093E\u092E\u0940\u0923 \u0921\u093E\u0915 \u0938\u0947\u0935\u0915 (GDS) \u092C\u093F\u0939\u093E\u0930 \u0938\u0930\u094D\u0915\u093F\u0932 \u092D\u0930\u094D\u0924\u0940 \u0935 \u092E\u0947\u0930\u093F\u091F \u0932\u093F\u0938\u094D\u091F\u0964"
+    },
+    districtScope: "All Bihar"
+  },
+  {
+    id: "dir-employment-news",
+    name: "Employment News (Govt. of India)",
+    shortName: "Employment News",
+    group: "central_govt",
+    url: "https://employmentnews.gov.in/",
+    description: {
+      en: "Official weekly Government of India Employment News / Rojgar Samachar.",
+      hi: "\u092D\u093E\u0930\u0924 \u0938\u0930\u0915\u093E\u0930 \u0915\u093E \u0906\u0927\u093F\u0915\u093E\u0930\u093F\u0915 \u0938\u093E\u092A\u094D\u0924\u093E\u0939\u093F\u0915 \u0930\u094B\u091C\u0917\u093E\u0930 \u0938\u092E\u093E\u091A\u093E\u0930\u0964"
+    },
+    districtScope: "All India"
+  }
 ];
 var ALL_NOTIFICATION_CATEGORY_IDS = NOTIFICATION_CATEGORIES.map(
   (c) => c.id
@@ -1707,9 +2325,15 @@ var ALL_NOTIFICATION_CATEGORY_IDS = NOTIFICATION_CATEGORIES.map(
 var DEFAULT_CUSTOMER_CATEGORIES = [
   "govt_job",
   "bihar_govt",
+  "central_govt",
   "exam_recruitment",
   "admit_card",
   "result_merit",
+  "answer_key",
+  "board_exam",
+  "university_update",
+  "university_admission",
+  "entrance_exam",
   "scholarship",
   "govt_scheme",
   "neha_service",
@@ -1757,7 +2381,7 @@ function createInitialNotificationSources() {
     },
     {
       id: "src-bpsc-bihar",
-      name: "Bihar Public Service Commission (BPSC) Official Portal",
+      name: "Bihar Public Service Commission (BPSC)",
       department: "BPSC, Government of Bihar",
       sourceType: "official_portal",
       url: "https://bpsc.bihar.gov.in/",
@@ -1769,26 +2393,13 @@ function createInitialNotificationSources() {
       updatedAt: INITIAL_SOURCE_TIMESTAMP
     },
     {
-      id: "src-ssc-india",
-      name: "Staff Selection Commission (SSC) Official Portal",
-      department: "Staff Selection Commission, Govt. of India",
+      id: "src-bssc-bihar",
+      name: "Bihar Staff Selection Commission (BSSC)",
+      department: "BSSC, Government of Bihar",
       sourceType: "official_portal",
-      url: "https://ssc.gov.in/",
-      category: "central_govt",
-      jobCategory: "ssc",
-      enabled: true,
-      lastStatus: "Official portal reference",
-      createdAt: INITIAL_SOURCE_TIMESTAMP,
-      updatedAt: INITIAL_SOURCE_TIMESTAMP
-    },
-    {
-      id: "src-upsc-india",
-      name: "Union Public Service Commission (UPSC) Official Portal",
-      department: "UPSC, Govt. of India",
-      sourceType: "official_portal",
-      url: "https://upsc.gov.in/",
-      category: "central_govt",
-      jobCategory: "upsc",
+      url: "https://bssc.bihar.gov.in/",
+      category: "bihar_govt",
+      jobCategory: "bssc",
       enabled: true,
       lastStatus: "Official portal reference",
       createdAt: INITIAL_SOURCE_TIMESTAMP,
@@ -1796,7 +2407,7 @@ function createInitialNotificationSources() {
     },
     {
       id: "src-csbc-bihar-police",
-      name: "Central Selection Board of Constable (Bihar Police)",
+      name: "Central Selection Board of Constable (CSBC Bihar Police)",
       department: "CSBC, Bihar Police",
       sourceType: "official_portal",
       url: "https://csbc.bihar.gov.in/",
@@ -1808,12 +2419,77 @@ function createInitialNotificationSources() {
       updatedAt: INITIAL_SOURCE_TIMESTAMP
     },
     {
+      id: "src-bpssc-bihar-police",
+      name: "Bihar Police Subordinate Services Commission (BPSSC)",
+      department: "BPSSC, Bihar Police",
+      sourceType: "official_portal",
+      url: "https://bpssc.bihar.gov.in/",
+      category: "bihar_govt",
+      jobCategory: "bihar_police",
+      enabled: true,
+      lastStatus: "Official portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-btsc-bihar",
+      name: "Bihar Technical Service Commission (BTSC)",
+      department: "BTSC, Government of Bihar",
+      sourceType: "official_portal",
+      url: "https://btsc.bihar.gov.in/",
+      category: "bihar_govt",
+      jobCategory: "btsc",
+      enabled: true,
+      lastStatus: "Official portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-state-bihar",
+      name: "Government of Bihar State Portal (Health, Education, Panchayati Raj)",
+      department: "Government of Bihar",
+      sourceType: "official_portal",
+      url: "https://state.bihar.gov.in/",
+      category: "bihar_govt",
+      jobCategory: "bihar_govt_jobs",
+      enabled: true,
+      lastStatus: "Official state portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-bseb-bihar",
+      name: "Bihar School Examination Board (BSEB)",
+      department: "BSEB Patna",
+      sourceType: "official_portal",
+      url: "https://biharboardonline.bihar.gov.in/",
+      category: "board_exam",
+      jobCategory: "bseb_board",
+      enabled: true,
+      lastStatus: "Official board portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-bseb-secondary",
+      name: "BSEB Matric / Secondary Portal",
+      department: "BSEB Patna",
+      sourceType: "official_portal",
+      url: "https://secondary.biharboardonline.com/",
+      category: "board_exam",
+      jobCategory: "bseb_board",
+      enabled: true,
+      lastStatus: "Official board portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
       id: "src-bceceb-bihar",
-      name: "BCECEB Bihar \u2014 ITI / Polytechnic / Entrance Admissions",
+      name: "BCECEB Bihar \u2014 ITI / Polytechnic / Engineering Entrance",
       department: "BCECEB, Government of Bihar",
       sourceType: "official_portal",
       url: "https://bceceboard.bihar.gov.in/",
-      category: "university_admission",
+      category: "entrance_exam",
       jobCategory: "iti_polytechnic_admissions",
       enabled: true,
       lastStatus: "Official portal reference",
@@ -1826,7 +2502,124 @@ function createInitialNotificationSources() {
       department: "LNMU Darbhanga (Madhubani / Mithila Region)",
       sourceType: "university_feed",
       url: "https://lnmu.ac.in/",
-      category: "university_admission",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-cetbed-lnmu",
+      name: "Bihar CET-B.Ed Entrance Portal (LNMU)",
+      department: "LNMU Nodal University, Bihar",
+      sourceType: "university_feed",
+      url: "https://biharcetbed-lnmu.in/",
+      category: "entrance_exam",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official entrance portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-brabu-muzaffarpur",
+      name: "BRABU Muzaffarpur (Bihar University)",
+      department: "BRABU Muzaffarpur",
+      sourceType: "university_feed",
+      url: "https://brabu.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-patna-university",
+      name: "Patna University",
+      department: "Patna University",
+      sourceType: "university_feed",
+      url: "https://pup.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-ppu-patna",
+      name: "Patliputra University (PPU) Patna",
+      department: "PPU Patna",
+      sourceType: "university_feed",
+      url: "https://ppup.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-magadh-university",
+      name: "Magadh University Bodh Gaya",
+      department: "Magadh University",
+      sourceType: "university_feed",
+      url: "https://magadhuniversity.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-vksu-ara",
+      name: "Veer Kunwar Singh University (VKSU) Ara",
+      department: "VKSU Ara",
+      sourceType: "university_feed",
+      url: "https://vksu.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-munger-university",
+      name: "Munger University",
+      department: "Munger University",
+      sourceType: "university_feed",
+      url: "https://mungeruniversity.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-purnea-university",
+      name: "Purnea University",
+      department: "Purnea University",
+      sourceType: "university_feed",
+      url: "https://purneauniversity.ac.in/",
+      category: "university_update",
+      jobCategory: "university_admissions",
+      enabled: true,
+      lastStatus: "Official university portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-bnmu-madhepura",
+      name: "BN Mandal University (BNMU) Madhepura",
+      department: "BNMU Madhepura",
+      sourceType: "university_feed",
+      url: "https://bnmu.ac.in/",
+      category: "university_update",
       jobCategory: "university_admissions",
       enabled: true,
       lastStatus: "Official university portal reference",
@@ -1858,11 +2651,77 @@ function createInitialNotificationSources() {
       lastStatus: "Official Bihar scholarship portal reference",
       createdAt: INITIAL_SOURCE_TIMESTAMP,
       updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-ssc-india",
+      name: "Staff Selection Commission (SSC)",
+      department: "Staff Selection Commission, Govt. of India",
+      sourceType: "official_portal",
+      url: "https://ssc.gov.in/",
+      category: "central_govt",
+      jobCategory: "ssc",
+      enabled: true,
+      lastStatus: "Official portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-upsc-india",
+      name: "Union Public Service Commission (UPSC)",
+      department: "UPSC, Govt. of India",
+      sourceType: "official_portal",
+      url: "https://upsc.gov.in/",
+      category: "central_govt",
+      jobCategory: "upsc",
+      enabled: true,
+      lastStatus: "Official portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-rrb-patna",
+      name: "Railway Recruitment Board (RRB Patna)",
+      department: "Ministry of Railways, Govt. of India",
+      sourceType: "official_portal",
+      url: "https://www.rrbpatna.gov.in/",
+      category: "central_govt",
+      jobCategory: "railway",
+      enabled: true,
+      lastStatus: "Official portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-india-post-gds",
+      name: "India Post GDS Online",
+      department: "Department of Posts, Govt. of India",
+      sourceType: "official_portal",
+      url: "https://indiapostgdsonline.gov.in/",
+      category: "central_govt",
+      jobCategory: "india_post",
+      enabled: true,
+      lastStatus: "Official portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
+    },
+    {
+      id: "src-employment-news",
+      name: "Employment News (Govt. of India)",
+      department: "Publications Division, Govt. of India",
+      sourceType: "official_portal",
+      url: "https://employmentnews.gov.in/",
+      category: "employment_news",
+      jobCategory: "central_govt_jobs",
+      enabled: true,
+      lastStatus: "Official employment news portal reference",
+      createdAt: INITIAL_SOURCE_TIMESTAMP,
+      updatedAt: INITIAL_SOURCE_TIMESTAMP
     }
   ];
 }
 export {
   ALL_NOTIFICATION_CATEGORY_IDS,
+  BIHAR_DISTRICTS,
   CATEGORY_META,
   DEFAULT_CUSTOMER_CATEGORIES,
   DELIVERY_UNCONFIRMED_MESSAGE,
@@ -1872,12 +2731,15 @@ export {
   JOB_ALERT_CATEGORIES,
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_STATUS_LABELS,
+  OFFICIAL_PORTAL_DIRECTORY,
   ORDER_STATUS_FLOW,
   PAYMENT_METHODS,
   PAYMENT_STATUS_LABELS,
   POPULAR_SERVICES,
+  PORTAL_SECTIONS,
   PRICING_STATUS_LABELS,
   PRICING_TYPE_LABELS,
+  QUALIFICATION_OPTIONS,
   SERVICES,
   VERIFICATION_STATUS_LABELS,
   computeCustomerPrice,

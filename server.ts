@@ -433,6 +433,62 @@ async function startServer() {
   const notificationEngine = createNotificationEngine(DATA_DIR);
   notificationEngine.registerRoutes(app, requireAdmin);
 
+  // Dynamic XML Sitemap for Google Search & Bihar Job/Education Update SEO indexing
+  app.get('/sitemap.xml', (_req, res) => {
+    const origin = 'https://nehaenterpriselkh.in';
+    const today = new Date().toISOString().slice(0, 10);
+    const sectionSlugs = [
+      'latest-updates',
+      'government-jobs',
+      'private-jobs',
+      'admit-cards',
+      'results',
+      'answer-keys',
+      'admissions',
+      'scholarships',
+      'entrance-exams',
+      'board-exams',
+      'university-updates',
+      'competitive-exams',
+      'employment-news',
+      'government-schemes',
+    ];
+    const published = notificationEngine.getPublishedNotifications();
+    const escapeXml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const urls = [
+      { loc: `${origin}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
+      { loc: `${origin}/job-education-update`, lastmod: today, changefreq: 'daily', priority: '0.95' },
+      ...sectionSlugs.map((slug) => ({
+        loc: `${origin}/job-education-update/${slug}`,
+        lastmod: today,
+        changefreq: 'daily',
+        priority: '0.85',
+      })),
+      ...published.slice(0, 200).map((item) => ({
+        loc: `${origin}/update/${encodeURIComponent(item.slug || item.id)}`,
+        lastmod: (item.updatedAt || item.publishedAt || today).slice(0, 10),
+        changefreq: 'weekly',
+        priority: '0.8',
+      })),
+    ];
+
+    const xml = [
+      '<?xml version="1.0" encoding="UTF-8"?>',
+      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+      ...urls.map(
+        (u) =>
+          `  <url><loc>${escapeXml(u.loc)}</loc><lastmod>${escapeXml(u.lastmod)}</lastmod><changefreq>${u.changefreq}</changefreq><priority>${u.priority}</priority></url>`
+      ),
+      '</urlset>',
+    ].join('\n');
+
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=900');
+    res.send(xml);
+  });
+
   // --- PUBLIC ROUTES (Never expose draft prices or private customer records) ---
 
   app.get('/health', (_req, res) => {

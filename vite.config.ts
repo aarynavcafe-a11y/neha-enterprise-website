@@ -80,7 +80,13 @@ export default defineConfig(() => {
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/^\/offline\.html$/, /^\/api\//, /^\/healthz?$/],
+          navigateFallbackDenylist: [
+            /^\/offline\.html$/,
+            /^\/api\//,
+            /^\/healthz?$/,
+            /^\/sitemap\.xml$/,
+            /^\/robots\.txt$/,
+          ],
           runtimeCaching: [
             {
               urlPattern: /\/api\/.*/i,

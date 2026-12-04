@@ -1,7 +1,8 @@
 import React from 'react';
 import { BadgeCheck, Building2, Clock, Mail, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
-import type { BusinessCredentials, Language, ServiceCategory } from '../types.ts';
+import type { BusinessCredentials, Language, PortalSectionId, ServiceCategory } from '../types.ts';
 import { CATEGORY_META } from '../data/services';
+import { PORTAL_SECTIONS } from '../data/notificationCatalog';
 import { BUSINESS_INFO, TRANSLATIONS } from '../data/translations';
 import { DEFAULT_BUSINESS_CREDENTIALS } from '../services/credentialsApi';
 import { buildWhatsAppUrl } from '../utils/storage';
@@ -16,6 +17,7 @@ interface FooterProps {
   onOpenLogin: () => void;
   onOpenAdmin: () => void;
   onSelectCategory: (category: ServiceCategory) => void;
+  onSelectPortalSection?: (section: PortalSectionId) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -26,6 +28,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenLogin,
   onOpenAdmin,
   onSelectCategory,
+  onSelectPortalSection,
 }) => {
   const t = TRANSLATIONS[lang].footer;
   const navT = TRANSLATIONS[lang].nav;
@@ -118,6 +121,19 @@ export const Footer: React.FC<FooterProps> = ({
                   className="text-slate-300 transition-colors hover:text-white"
                 >
                   {navT.home}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/job-education-update"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onSelectPortalSection) onSelectPortalSection('latest-updates');
+                    else scrollTo('job-education-update');
+                  }}
+                  className="font-semibold text-cyan-300 transition-colors hover:text-white"
+                >
+                  {lang === 'hi' ? 'जॉब व शिक्षा अपडेट' : 'JOB & EDUCATION UPDATE'}
                 </a>
               </li>
               <li>
@@ -274,8 +290,33 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
         </div>
 
+        {/* Bihar Job Alert & Education Portal Quick Section Links */}
+        <div className="mt-10 rounded-2xl border border-white/10 bg-[#08132B]/70 px-4 py-4 sm:px-5">
+          <p className="text-[11px] font-semibold tracking-wide text-cyan-300 uppercase">
+            {lang === 'hi'
+              ? 'जॉब व शिक्षा अपडेट — बिहार लाइव पोर्टल सेक्शन'
+              : 'JOB & EDUCATION UPDATE — Bihar Portal Sections'}
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-300">
+            {PORTAL_SECTIONS.map((sec) => (
+              <a
+                key={sec.id}
+                href={`/job-education-update/${sec.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (onSelectPortalSection) onSelectPortalSection(sec.id);
+                  else scrollTo('job-education-update');
+                }}
+                className="transition-colors hover:text-cyan-300"
+              >
+                {sec.label[lang]}
+              </a>
+            ))}
+          </div>
+        </div>
+
         {/* Compact Business Registration & Credentials Strip */}
-        <div className="mt-10 rounded-2xl border border-cyan-500/20 bg-[#08132B]/90 px-4 py-4 sm:px-5">
+        <div className="mt-4 rounded-2xl border border-cyan-500/20 bg-[#08132B]/90 px-4 py-4 sm:px-5">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
               <p className="text-[11px] font-semibold tracking-wide text-cyan-300 uppercase">

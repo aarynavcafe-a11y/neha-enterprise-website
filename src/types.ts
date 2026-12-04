@@ -263,9 +263,15 @@ export type NotificationCategoryId =
   | 'govt_job'
   | 'bihar_govt'
   | 'central_govt'
+  | 'private_job'
   | 'exam_recruitment'
   | 'online_form'
   | 'university_admission'
+  | 'university_update'
+  | 'board_exam'
+  | 'entrance_exam'
+  | 'competitive_exam'
+  | 'employment_news'
   | 'scholarship'
   | 'admit_card'
   | 'exam_date'
@@ -279,20 +285,70 @@ export type NotificationCategoryId =
 export type JobAlertCategoryId =
   | 'upsc'
   | 'bpsc'
+  | 'bssc'
+  | 'btsc'
   | 'ssc'
   | 'railway'
   | 'banking'
   | 'bihar_police'
+  | 'bihar_vidhan_sabha'
+  | 'bihar_health'
+  | 'bihar_panchayati_raj'
   | 'teaching_recruitment'
   | 'ctet_stet'
   | 'defence_recruitment'
+  | 'india_post'
   | 'central_govt_jobs'
   | 'bihar_govt_jobs'
+  | 'private_sector'
+  | 'bseb_board'
   | 'university_admissions'
   | 'scholarship_applications'
   | 'iti_polytechnic_admissions'
   | 'government_schemes'
   | 'other_online_applications';
+
+export type PortalSectionId =
+  | 'latest-updates'
+  | 'government-jobs'
+  | 'private-jobs'
+  | 'admit-cards'
+  | 'results'
+  | 'answer-keys'
+  | 'admissions'
+  | 'scholarships'
+  | 'entrance-exams'
+  | 'board-exams'
+  | 'university-updates'
+  | 'competitive-exams'
+  | 'employment-news'
+  | 'government-schemes';
+
+export interface PortalSectionMeta {
+  id: PortalSectionId;
+  label: BilingualText;
+  shortLabel: BilingualText;
+  description: BilingualText;
+  categories: NotificationCategoryId[];
+  defaultCategory: NotificationCategoryId;
+  isJobSection: boolean;
+  isEducationSection: boolean;
+}
+
+export interface OfficialPortalDirectoryItem {
+  id: string;
+  name: string;
+  shortName: string;
+  group:
+    | 'bihar_recruitment'
+    | 'bihar_education'
+    | 'bihar_universities'
+    | 'central_govt'
+    | 'scholarships_schemes';
+  url: string;
+  description: BilingualText;
+  districtScope?: string;
+}
 
 export type NotificationVerificationStatus = 'pending_verification' | 'verified' | 'rejected';
 
@@ -331,23 +387,31 @@ export interface JobCategoryMeta {
 
 export interface NotificationRecord {
   id: string;
+  slug?: string;
   title: string;
   description: string;
   category: NotificationCategoryId;
   jobCategory?: JobAlertCategoryId;
   department?: string;
+  district?: string;
   eligibility?: string;
   qualification?: string;
+  ageLimit?: string;
   vacancyInfo?: string;
   applicationStartDate?: string;
   lastDate?: string;
   examDate?: string;
   importantDates?: string;
+  importantInstructions?: string;
   applicationFee?: string;
   officialSourceUrl?: string;
   officialPdfUrl?: string;
+  uploadedPdfName?: string;
   applicationUrl?: string;
+  admitCardResultUrl?: string;
   attachmentUrl?: string;
+  isLatest?: boolean;
+  isImportant?: boolean;
   verificationStatus: NotificationVerificationStatus;
   status: NotificationStatus;
   createdBy: string;
@@ -483,6 +547,7 @@ export interface BusinessCredentials {
 export interface AdminNotificationDashboardData {
   notifications: NotificationRecord[];
   sources: NotificationSourceRecord[];
+  categories?: NotificationCategoryMeta[];
   preferences: CustomerNotificationPreferenceRecord[];
   subscriptions: NotificationSubscriptionRecord[];
   deliveryLogs: NotificationDeliveryLogRecord[];

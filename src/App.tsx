@@ -14,6 +14,7 @@ import type {
   NotificationCategoryId,
   NotificationChannelConfigStatus,
   NotificationRecord,
+  PortalSectionId,
   PublicDeliveryRates,
   PublicPricingItem,
   PushPermissionState,
@@ -35,6 +36,7 @@ import {
 import {
   buildDefaultPreference,
   fetchCustomerPreferences,
+  fetchPublicNotificationBySlug,
   fetchPublicNotifications,
   getOrCreateSubscriberKey,
   loadCachedPreferences,
@@ -43,10 +45,13 @@ import {
   saveCustomerPreferences,
 } from './services/notificationApi';
 import { getBrowserPushPermission } from './utils/pushNotifications';
+import { applySeoForPortalView } from './utils/seo';
 import { subscribeToFirebaseAuth } from './firebase';
+import { PORTAL_SECTIONS } from './data/notificationCatalog';
 import { SERVICES } from './data/services';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { JobEducationPortalSection } from './components/JobEducationPortalSection';
 import { ServiceDiscoverySection } from './components/ServiceDiscoverySection';
 import { SmartWorkflowSection } from './components/SmartWorkflowSection';
 import { ComputerRepairSection } from './components/ComputerRepairSection';
@@ -62,11 +67,43 @@ import { LoginModal } from './components/LoginModal';
 import { ServiceDetailModal } from './components/ServiceDetailModal';
 import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { ReceiptModal } from './components/ReceiptModal';
+import { NotificationDetailModal } from './components/NotificationDetailModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { PWASplashScreen } from './components/PWASplashScreen';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { CustomerNotificationCenterModal } from './components/CustomerNotificationCenterModal';
+
+const VALID_PORTAL_SECTIONS = new Set<PortalSectionId>(PORTAL_SECTIONS.map((s) => s.id));
+
+function parsePortalRoute(pathname: string): {
+  section: PortalSectionId;
+  seoSection: PortalSectionId | null;
+  updateSlug: string | null;
+} {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/job-education-update') {
+    return { section: 'latest-updates', seoSection: 'latest-updates', updateSlug: null };
+  }
+  if (clean.startsWith('/job-education-update/')) {
+    const rawSection = clean.slice('/job-education-update/'.length) as PortalSectionId;
+    if (VALID_PORTAL_SECTIONS.has(rawSection)) {
+      return { section: rawSection, seoSection: rawSection, updateSlug: null };
+    }
+    return { section: 'latest-updates', seoSection: 'latest-updates', updateSlug: null };
+  }
+  if (clean.startsWith('/update/')) {
+    const rawSlug = clean.slice('/update/'.length);
+    let decoded = rawSlug;
+    try {
+      decoded = decodeURIComponent(rawSlug);
+    } catch {
+      decoded = rawSlug;
+    }
+    return { section: 'latest-updates', seoSection: null, updateSlug: decoded || null };
+  }
+  return { section: 'latest-updates', seoSection: null, updateSlug: null };
+}
 
 export default function App() {
   const [lang, setLang] = useState<Language>(() => {
@@ -102,6 +139,22 @@ export default function App() {
   const [notifModalOpen, setNotifModalOpen] = useState(false);
   const [detailService, setDetailService] = useState<ServiceItem | null>(null);
   const [receiptBooking, setReceiptBooking] = useState<BookingRequest | null>(null);
+
+  const initialRoute = useMemo(
+    () =>
+      typeof window !== 'undefined'
+        ? parsePortalRoute(window.location.pathname)
+        : { section: 'latest-updates' as PortalSectionId, seoSection: null, updateSlug: null },
+    []
+  );
+  const [activePortalSection, setActivePortalSection] = useState<PortalSectionId>(
+    initialRoute.section
+  );
+  const [seoPortalSection, setSeoPortalSection] = useState<PortalSectionId | null>(
+    initialRoute.seoSection
+  );
+  const [selectedNotification, setSelectedNotification] = useState<NotificationRecord | null>(null);
+  const [pendingRouteSlug, setPendingRouteSlug] = useState<string | null>(initialRoute.updateSlug);
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const subscriberKey = useMemo(
@@ -303,7 +356,68 @@ export default function App() {
     adminModalOpen ||
     notifModalOpen ||
     detailService !== null ||
-    receiptBooking !== null;
+    receiptBooking !== null ||
+    selectedNotification !== null;
+
+  // Dynamic SEO titles, meta descriptions, canonical URLs, and verified JSON-LD
+  useEffect(() => {
+    applySeoForPortalView({
+      lang,
+      activeNotification: selectedNotification,
+      activeSection: seoPortalSection,
+    });
+  }, [lang, selectedNotification, seoPortalSection]);
+
+  // Resolve direct deep link to /update/:slug
+  useEffect(() => {
+    if (!pendingRouteSlug) return;
+    const localMatch = publicNotifications.find(
+      (n) => n.slug === pendingRouteSlug || n.id === pendingRouteSlug
+    );
+    if (localMatch) {
+      setSelectedNotification(localMatch);
+      setPendingRouteSlug(null);
+      return;
+    }
+    let active = true;
+    void fetchPublicNotificationBySlug(pendingRouteSlug).then((item) => {
+      if (!active) return;
+      if (item) {
+        setSelectedNotification(item);
+      }
+      setPendingRouteSlug(null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [pendingRouteSlug, publicNotifications]);
+
+  // Sync browser Back/Forward navigation for portal routes and scroll on direct portal entry
+  useEffect(() => {
+    if (initialRoute.seoSection) {
+      const timer = window.setTimeout(() => {
+        document.getElementById('job-education-update')?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [initialRoute.seoSection]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const parsed = parsePortalRoute(window.location.pathname);
+      setActivePortalSection(parsed.section);
+      setSeoPortalSection(parsed.seoSection);
+      if (parsed.updateSlug) {
+        setPendingRouteSlug(parsed.updateSlug);
+      } else {
+        setSelectedNotification(null);
+        setPendingRouteSlug(null);
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   // Sync dark mode class on <html>
   useEffect(() => {
@@ -377,12 +491,66 @@ export default function App() {
     scrollToSection('all-services');
   };
 
+  const handleSelectPortalSection = useCallback((sectionId: PortalSectionId) => {
+    setBookingModalOpen(false);
+    setTrackModalOpen(false);
+    setLoginModalOpen(false);
+    setAdminModalOpen(false);
+    setNotifModalOpen(false);
+    setDetailService(null);
+    setSelectedNotification(null);
+    setActivePortalSection(sectionId);
+    setSeoPortalSection(sectionId);
+    try {
+      const targetPath =
+        sectionId === 'latest-updates'
+          ? '/job-education-update'
+          : `/job-education-update/${sectionId}`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ sectionId }, '', targetPath);
+      }
+    } catch {
+      // Ignore history API error in restricted frames
+    }
+    document.getElementById('job-education-update')?.scrollIntoView({ behavior: 'smooth' });
+  }, []);
+
+  const handleOpenNotification = useCallback((item: NotificationRecord) => {
+    setSelectedNotification(item);
+    try {
+      const slug = item.slug || item.id;
+      const targetPath = `/update/${encodeURIComponent(slug)}`;
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState({ notificationId: item.id }, '', targetPath);
+      }
+    } catch {
+      // Ignore history API error in restricted frames
+    }
+  }, []);
+
+  const handleCloseNotification = useCallback(() => {
+    setSelectedNotification(null);
+    try {
+      const fallbackPath = seoPortalSection
+        ? seoPortalSection === 'latest-updates'
+          ? '/job-education-update'
+          : `/job-education-update/${seoPortalSection}`
+        : '/';
+      if (window.location.pathname.startsWith('/update/')) {
+        window.history.pushState({}, '', fallbackPath);
+      }
+    } catch {
+      // Ignore history API error
+    }
+  }, [seoPortalSection]);
+
   const handleOpenAdmin = () => {
     setBookingModalOpen(false);
     setTrackModalOpen(false);
     setLoginModalOpen(false);
     setNotifModalOpen(false);
     setDetailService(null);
+    setSelectedNotification(null);
     setAdminModalOpen(true);
   };
 
@@ -394,6 +562,15 @@ export default function App() {
     setNotifModalOpen(false);
     setReceiptBooking(null);
     setDetailService(null);
+    setSelectedNotification(null);
+    setSeoPortalSection(null);
+    try {
+      if (window.location.pathname !== '/') {
+        window.history.pushState({}, '', '/');
+      }
+    } catch {
+      // Ignore history API error
+    }
     const el = document.getElementById('home');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
@@ -410,6 +587,7 @@ export default function App() {
     setNotifModalOpen(false);
     setReceiptBooking(null);
     setDetailService(null);
+    setSelectedNotification(null);
     scrollToSection('all-services');
   };
 
@@ -442,6 +620,7 @@ export default function App() {
         onOpenTrack={() => handleOpenTrack()}
         onOpenLogin={() => setLoginModalOpen(true)}
         onOpenAdmin={handleOpenAdmin}
+        onSelectPortalSection={handleSelectPortalSection}
       />
 
       <main id="main-content">
@@ -450,6 +629,21 @@ export default function App() {
           onOpenBooking={() => handleOpenBooking()}
           onOpenTrack={() => handleOpenTrack()}
           onExploreServices={() => scrollToSection('all-services')}
+        />
+
+        <JobEducationPortalSection
+          lang={lang}
+          notifications={publicNotifications}
+          loading={notificationsLoading}
+          activeSection={activePortalSection}
+          onSelectSection={handleSelectPortalSection}
+          onOpenNotification={handleOpenNotification}
+          onOpenAlertPreferences={() => {
+            setNotifModalOpen(true);
+            void refreshNotifications();
+          }}
+          onBookFormHelp={(serviceId) => handleOpenBookingFromAlert(serviceId)}
+          onRefresh={() => void refreshNotifications()}
         />
 
         <ServiceDiscoverySection
@@ -504,6 +698,7 @@ export default function App() {
         onOpenLogin={() => setLoginModalOpen(true)}
         onOpenAdmin={handleOpenAdmin}
         onSelectCategory={handleFooterCategorySelect}
+        onSelectPortalSection={handleSelectPortalSection}
       />
 
       {/* Interactive Modals */}
@@ -595,6 +790,16 @@ export default function App() {
         booking={receiptBooking}
         lang={lang}
         onClose={() => setReceiptBooking(null)}
+      />
+
+      <NotificationDetailModal
+        lang={lang}
+        notification={selectedNotification}
+        onClose={handleCloseNotification}
+        onBookHelp={(serviceId) => {
+          handleCloseNotification();
+          handleOpenBookingFromAlert(serviceId);
+        }}
       />
 
       <PWAInstallBanner lang={lang} suppressed={anyModalOpen} />

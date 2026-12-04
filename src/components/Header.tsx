@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bell, CalendarCheck2, ChevronDown, Globe, Lock, LogIn, Menu, Moon, Phone, SearchCheck, ShieldCheck, Sun, User, X } from 'lucide-react';
-import type { CustomerProfile, Language, Theme } from '../types.ts';
+import { Bell, CalendarCheck2, ChevronDown, Globe, GraduationCap, Lock, LogIn, Menu, Moon, Phone, SearchCheck, ShieldCheck, Sun, User, X } from 'lucide-react';
+import type { CustomerProfile, Language, PortalSectionId, Theme } from '../types.ts';
+import { PORTAL_SECTIONS } from '../data/notificationCatalog';
 import { BUSINESS_INFO, TRANSLATIONS } from '../data/translations';
 import { BrandLogo } from './BrandLogo';
 import { PWAInstallButton } from './PWAInstallButton';
@@ -13,6 +14,7 @@ interface HeaderProps {
   onToggleLanguage: () => void;
   onToggleTheme: () => void;
   onOpenNotifications: () => void;
+  onSelectPortalSection: (section: PortalSectionId) => void;
   onOpenBooking: () => void;
   onOpenTrack: () => void;
   onOpenLogin: () => void;
@@ -27,6 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleLanguage,
   onToggleTheme,
   onOpenNotifications,
+  onSelectPortalSection,
   onOpenBooking,
   onOpenTrack,
   onOpenLogin,
@@ -34,7 +37,10 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loginMenuOpen, setLoginMenuOpen] = useState(false);
+  const [jobMenuOpen, setJobMenuOpen] = useState(false);
+  const [mobileJobSectionsOpen, setMobileJobSectionsOpen] = useState(false);
   const loginMenuRef = useRef<HTMLDivElement | null>(null);
+  const jobMenuRef = useRef<HTMLDivElement | null>(null);
   const t = TRANSLATIONS[lang].nav;
 
   useEffect(() => {
@@ -42,6 +48,7 @@ export const Header: React.FC<HeaderProps> = ({
       if (e.key === 'Escape') {
         setMobileMenuOpen(false);
         setLoginMenuOpen(false);
+        setJobMenuOpen(false);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -49,10 +56,13 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!loginMenuOpen) return;
+    if (!loginMenuOpen && !jobMenuOpen) return;
     const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
       if (loginMenuRef.current && !loginMenuRef.current.contains(e.target as Node)) {
         setLoginMenuOpen(false);
+      }
+      if (jobMenuRef.current && !jobMenuRef.current.contains(e.target as Node)) {
+        setJobMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutsideClick);
@@ -61,15 +71,23 @@ export const Header: React.FC<HeaderProps> = ({
       document.removeEventListener('mousedown', handleOutsideClick);
       document.removeEventListener('touchstart', handleOutsideClick);
     };
-  }, [loginMenuOpen]);
+  }, [loginMenuOpen, jobMenuOpen]);
 
   const handleNavClick = (sectionId: string) => {
     setMobileMenuOpen(false);
     setLoginMenuOpen(false);
+    setJobMenuOpen(false);
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
+  };
+
+  const handlePickPortalSection = (sec: PortalSectionId) => {
+    setJobMenuOpen(false);
+    setMobileMenuOpen(false);
+    setLoginMenuOpen(false);
+    onSelectPortalSection(sec);
   };
 
   const handleSelectCustomerLogin = () => {
@@ -104,10 +122,10 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </a>
 
-        {/* Zone 2: Clean Single-Line Navigation Links (Balanced for EN & Hindi) */}
+        {/* Zone 2: Clean Single-Line Navigation Links with Prominent JOB & EDUCATION UPDATE Dropdown */}
         <nav
           aria-label="Primary"
-          className="hidden min-w-0 items-center gap-3 text-[13px] font-medium text-slate-600 lg:flex xl:gap-5 xl:text-sm dark:text-slate-300"
+          className="hidden min-w-0 items-center gap-2.5 text-[13px] font-medium text-slate-600 lg:flex xl:gap-4 xl:text-sm dark:text-slate-300"
         >
           <a
             href="#home"
@@ -119,6 +137,71 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {t.home}
           </a>
+
+          {/* Prominent JOB & EDUCATION UPDATE Mega Dropdown (All 14 Sections) */}
+          <div ref={jobMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setLoginMenuOpen(false);
+                setJobMenuOpen((prev) => !prev);
+              }}
+              aria-haspopup="menu"
+              aria-expanded={jobMenuOpen}
+              className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#1D4ED8]/25 bg-blue-50/90 px-2.5 text-[12px] font-bold tracking-tight text-[#0B1E4B] transition-colors hover:border-[#1D4ED8] hover:bg-blue-100/80 xl:px-3 xl:text-[13px] dark:border-cyan-400/35 dark:bg-cyan-500/15 dark:text-cyan-200 dark:hover:bg-cyan-500/25"
+            >
+              <GraduationCap className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-cyan-300" aria-hidden="true" />
+              <span>{lang === 'hi' ? 'जॉब व शिक्षा अपडेट' : 'JOB & EDUCATION UPDATE'}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-150 ${
+                  jobMenuOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+
+            {jobMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Job and Education Update Sections"
+                className="absolute left-0 mt-2 w-[540px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-200/95 bg-white p-3 shadow-2xl ring-1 ring-slate-900/5 dark:border-cyan-500/25 dark:bg-[#08132B] dark:ring-cyan-400/10"
+              >
+                <div className="flex items-center justify-between border-b border-slate-100 px-2 pb-2 dark:border-cyan-500/15">
+                  <span className="text-[11px] font-bold tracking-wider text-[#1D4ED8] uppercase dark:text-cyan-300">
+                    {lang === 'hi'
+                      ? 'बिहार जॉब अलर्ट एवं शिक्षा पोर्टल (14 सेक्शन)'
+                      : 'Bihar Job Alert & Education Portal (14 Sections)'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handlePickPortalSection('latest-updates')}
+                    className="cursor-pointer text-[11px] font-semibold text-slate-500 hover:text-[#1D4ED8] dark:text-slate-300 dark:hover:text-cyan-300"
+                  >
+                    {lang === 'hi' ? 'सभी देखें →' : 'View Portal →'}
+                  </button>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-1">
+                  {PORTAL_SECTIONS.map((sec) => (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handlePickPortalSection(sec.id)}
+                      className="flex cursor-pointer flex-col rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-blue-50/80 dark:hover:bg-cyan-500/10"
+                    >
+                      <span className="font-display text-xs font-bold text-[#050C24] dark:text-white">
+                        {sec.label[lang]}
+                      </span>
+                      <span className="mt-0.5 line-clamp-1 text-[10px] text-slate-500 dark:text-slate-400">
+                        {sec.description[lang]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <a
             href="#all-services"
             onClick={(e) => {
@@ -143,16 +226,6 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {t.track}
           </button>
-          <a
-            href="#journey"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('journey');
-            }}
-            className="shrink-0 whitespace-nowrap py-1 transition-colors hover:text-[#1D4ED8] dark:hover:text-cyan-300"
-          >
-            {t.journey}
-          </a>
           <a
             href="#proprietor"
             onClick={(e) => {
@@ -409,6 +482,41 @@ export const Header: React.FC<HeaderProps> = ({
               </span>
             )}
           </button>
+
+          {/* Mobile Prominent JOB & EDUCATION UPDATE Expandable 14-Section Menu */}
+          <div className="mt-2.5 overflow-hidden rounded-xl border border-[#1D4ED8]/25 bg-blue-50/70 dark:border-cyan-500/25 dark:bg-[#0B1734]">
+            <button
+              type="button"
+              onClick={() => setMobileJobSectionsOpen((prev) => !prev)}
+              aria-expanded={mobileJobSectionsOpen}
+              className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-2 px-3.5 text-xs font-bold text-[#0B1E4B] dark:text-cyan-200"
+            >
+              <span className="inline-flex items-center gap-2">
+                <GraduationCap className="h-4 w-4 text-[#1D4ED8] dark:text-cyan-300" aria-hidden="true" />
+                <span>{lang === 'hi' ? 'जॉब व शिक्षा अपडेट (14 सेक्शन)' : 'JOB & EDUCATION UPDATE'}</span>
+              </span>
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-150 ${
+                  mobileJobSectionsOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+            {mobileJobSectionsOpen && (
+              <div className="grid grid-cols-2 gap-1 border-t border-slate-200/80 bg-white/80 p-2 dark:border-cyan-500/15 dark:bg-[#050C22]/80">
+                {PORTAL_SECTIONS.map((sec) => (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handlePickPortalSection(sec.id)}
+                    className="cursor-pointer rounded-lg px-2.5 py-2 text-left text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#1D4ED8] dark:text-slate-200 dark:hover:bg-cyan-500/10"
+                  >
+                    {sec.label[lang]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
 
           <nav aria-label="Mobile Navigation" className="mt-3 flex flex-col gap-0.5">
             {[

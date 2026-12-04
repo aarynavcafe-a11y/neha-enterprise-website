@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { Archive, Bell, Briefcase, CalendarClock, CheckCircle2, Cloud, Edit3, ExternalLink, Eye, FileText, Globe, History, IndianRupee, Mail, MessageCircle, Plus, RefreshCw, Rss, Send, ShieldCheck, Trash2, Users, X } from 'lucide-react';
+import { Archive, Bell, Briefcase, CalendarClock, CheckCircle2, Cloud, Edit3, ExternalLink, Eye, EyeOff, FileText, Globe, GraduationCap, History, IndianRupee, Mail, MessageCircle, Plus, RefreshCw, Rss, Send, ShieldCheck, SlidersHorizontal, Star, Trash2, Upload, Users, X } from 'lucide-react';
 import type { AdminNotificationDashboardData, JobAlertCategoryId, Language, NotificationCategoryId, NotificationRecord, NotificationSourceType } from '../types.ts';
 import {
+  BIHAR_DISTRICTS,
   JOB_ALERT_CATEGORIES,
   NOTIFICATION_CATEGORIES,
   NOTIFICATION_STATUS_LABELS,
@@ -15,13 +16,17 @@ import {
   createAdminNotification,
   createAdminNotificationSource,
   deleteAdminNotification,
+  deleteAdminNotificationSource,
   fetchAdminNotificationDashboard,
   fetchAdminNotificationSource,
   runAdminNotificationAction,
   testAdminSmtpEmail,
+  toggleAdminNotificationCategory,
   toggleAdminNotificationSource,
   updateAdminNotification,
+  uploadAdminNotificationPdf,
 } from '../services/notificationApi';
+import { isSafeHttpOrInternalPdfUrl } from '../utils/seo';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
   isFirebaseAdminUser,
@@ -76,18 +81,25 @@ const EMPTY_FORM: UpsertNotificationPayload = {
   category: 'govt_job',
   jobCategory: 'bpsc',
   department: '',
+  district: 'All Bihar',
   eligibility: '',
   qualification: '',
+  ageLimit: '',
   vacancyInfo: '',
   applicationStartDate: '',
   lastDate: '',
   examDate: '',
   importantDates: '',
+  importantInstructions: '',
   applicationFee: '',
   officialSourceUrl: '',
   officialPdfUrl: '',
+  uploadedPdfName: '',
   applicationUrl: '',
+  admitCardResultUrl: '',
   attachmentUrl: '',
+  isLatest: false,
+  isImportant: false,
   verificationStatus: 'verified',
   publishDate: '',
   scheduledFor: '',
@@ -131,6 +143,8 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
   const [sourceJobCat, setSourceJobCat] = useState<JobAlertCategoryId>('bpsc');
   const [fetchingSourceId, setFetchingSourceId] = useState<string | null>(null);
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+  const [uploadingPdf, setUploadingPdf] = useState(false);
+  const [categoryBusyId, setCategoryBusyId] = useState<string | null>(null);
   const [smtpTestEmail, setSmtpTestEmail] = useState('');
   const [smtpTesting, setSmtpTesting] = useState<'verify' | 'send' | null>(null);
 
@@ -172,18 +186,25 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
       category: item.category,
       jobCategory: item.jobCategory,
       department: item.department || '',
+      district: item.district || 'All Bihar',
       eligibility: item.eligibility || '',
       qualification: item.qualification || '',
+      ageLimit: item.ageLimit || '',
       vacancyInfo: item.vacancyInfo || '',
       applicationStartDate: item.applicationStartDate || '',
       lastDate: item.lastDate || '',
       examDate: item.examDate || '',
       importantDates: item.importantDates || '',
+      importantInstructions: item.importantInstructions || '',
       applicationFee: item.applicationFee || '',
       officialSourceUrl: item.officialSourceUrl || '',
       officialPdfUrl: item.officialPdfUrl || '',
+      uploadedPdfName: item.uploadedPdfName || '',
       applicationUrl: item.applicationUrl || '',
+      admitCardResultUrl: item.admitCardResultUrl || '',
       attachmentUrl: item.attachmentUrl || '',
+      isLatest: Boolean(item.isLatest),
+      isImportant: Boolean(item.isImportant),
       verificationStatus:
         item.verificationStatus === 'verified' ? 'verified' : 'pending_verification',
       publishDate: item.publishDate || '',
@@ -192,6 +213,38 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
       sourceName: item.sourceName || 'Manual Admin Entry',
     });
     setComposerOpen(true);
+  };
+
+  const handleUploadPdf = async (file: File | null) => {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
+      onNotify('error', 'Only official PDF (.pdf) files are allowed.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onNotify('error', 'PDF file exceeds the 5 MB upload limit.');
+      return;
+    }
+    setUploadingPdf(true);
+    try {
+      const dataBase64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('Failed to read selected PDF file.'));
+        reader.readAsDataURL(file);
+      });
+      const uploaded = await uploadAdminNotificationPdf(authToken, file.name, dataBase64);
+      setForm((prev) => ({
+        ...prev,
+        officialPdfUrl: uploaded.url,
+        uploadedPdfName: uploaded.fileName,
+      }));
+      onNotify('success', `Uploaded official PDF: ${uploaded.fileName}`);
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'PDF upload failed.');
+    } finally {
+      setUploadingPdf(false);
+    }
   };
 
   const handleComposerSubmit = async (submitAction: 'draft' | 'approve' | 'publish' | 'schedule') => {
@@ -236,7 +289,7 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
 
   const handleLifecycleAction = async (
     item: NotificationRecord,
-    action: 'verify' | 'approve' | 'publish' | 'expire' | 'archive' | 'reject' | 'resend'
+    action: 'verify' | 'approve' | 'publish' | 'unpublish' | 'expire' | 'archive' | 'reject' | 'resend'
   ) => {
     setActionBusyId(`${item.id}-${action}`);
     try {
@@ -245,6 +298,7 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
         verify: `Verified official source for "${item.title}".`,
         approve: `Approved "${item.title}". Ready to Publish Live or Schedule.`,
         publish: `Published "${item.title}" live and dispatched delivery campaign.`,
+        unpublish: `Unpublished "${item.title}" back to Draft.`,
         expire: `Marked "${item.title}" as Expired.`,
         archive: `Archived "${item.title}".`,
         reject: `Rejected unverified item "${item.title}".`,
@@ -327,6 +381,32 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
     }
   };
 
+  const handleDeleteSource = async (sourceId: string, label: string) => {
+    setActionBusyId(`src-del-${sourceId}`);
+    try {
+      await deleteAdminNotificationSource(authToken, sourceId);
+      onNotify('success', `Removed source "${label}".`);
+      await loadData();
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Failed to remove source.');
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleToggleCategory = async (categoryId: NotificationCategoryId, nextActive: boolean) => {
+    setCategoryBusyId(categoryId);
+    try {
+      await toggleAdminNotificationCategory(authToken, categoryId, nextActive);
+      onNotify('success', `Category ${nextActive ? 'enabled' : 'hidden'} successfully.`);
+      await loadData();
+    } catch (err) {
+      onNotify('error', err instanceof Error ? err.message : 'Failed to update category.');
+    } finally {
+      setCategoryBusyId(null);
+    }
+  };
+
   const handleFirebaseAdminSignIn = async () => {
     setFbLoading(true);
     try {
@@ -365,9 +445,16 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
       switch (section) {
         case 'jobs':
           if (
-            !['govt_job', 'bihar_govt', 'central_govt', 'exam_recruitment', 'online_form'].includes(
-              item.category
-            )
+            ![
+              'govt_job',
+              'bihar_govt',
+              'central_govt',
+              'private_job',
+              'exam_recruitment',
+              'online_form',
+              'competitive_exam',
+              'employment_news',
+            ].includes(item.category)
           ) {
             return false;
           }
@@ -376,7 +463,12 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
           }
           return true;
         case 'admissions':
-          return item.category === 'university_admission';
+          return [
+            'university_admission',
+            'board_exam',
+            'entrance_exam',
+            'university_update',
+          ].includes(item.category);
         case 'schemes':
           return item.category === 'govt_scheme';
         case 'scholarships':
@@ -421,7 +513,7 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[248px_1fr]">
       {/* Left Navigation Sidebar (14 Sections) */}
       <aside className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
+        <div className="space-y-2">
           <button
             type="button"
             onClick={() => openNewComposer()}
@@ -430,6 +522,24 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>{lang === 'hi' ? 'नई सूचना बनाएं' : 'Create Notification'}</span>
           </button>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => openNewComposer('bihar_govt')}
+              className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-blue-200 bg-blue-50/80 px-2 text-[11px] font-semibold text-[#0B1E4B] hover:border-[#1D4ED8] dark:border-cyan-500/25 dark:bg-cyan-500/10 dark:text-cyan-200"
+            >
+              <Briefcase className="h-3 w-3" aria-hidden="true" />
+              <span>+ Job Alert</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openNewComposer('board_exam')}
+              className="inline-flex h-8 cursor-pointer items-center justify-center gap-1 rounded-lg border border-cyan-200 bg-cyan-50/80 px-2 text-[11px] font-semibold text-[#0B1E4B] hover:border-[#0891B2] dark:border-cyan-500/25 dark:bg-cyan-500/10 dark:text-cyan-200"
+            >
+              <GraduationCap className="h-3 w-3" aria-hidden="true" />
+              <span>+ Education</span>
+            </button>
+          </div>
         </div>
 
         {/* Mobile section selector */}
@@ -776,23 +886,43 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
               )}
             </div>
 
-            {/* Category-wise Subscribers */}
+            {/* Category-wise Subscribers & Manage Portal Categories */}
             <div className="rounded-2xl border border-slate-200/90 bg-white p-4 dark:border-cyan-500/20 dark:bg-[#060F24]">
-              <h3 className="font-display text-sm font-bold text-[#050C24] dark:text-white">
-                Category-wise Opted-in Subscribers
-              </h3>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[#050C24] dark:text-white">
+                  <SlidersHorizontal className="h-4 w-4 text-[#0891B2]" aria-hidden="true" />
+                  <span>Manage Portal Categories &amp; Opted-in Subscribers</span>
+                </h3>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Toggle visibility for any Bihar Job or Education category
+                </span>
+              </div>
               <div className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-                {NOTIFICATION_CATEGORIES.map((cat) => (
+                {(data.categories || NOTIFICATION_CATEGORIES).map((cat) => (
                   <div
                     key={cat.id}
-                    className="flex items-center justify-between border-b border-slate-100 py-1.5 text-xs dark:border-cyan-500/10"
+                    className="flex items-center justify-between gap-2 border-b border-slate-100 py-1.5 text-xs dark:border-cyan-500/10"
                   >
                     <span className="truncate text-slate-700 dark:text-slate-300">
                       {cat.label[lang]}
                     </span>
-                    <span className="font-mono-num ml-2 font-bold text-[#050C24] dark:text-white">
-                      {stats.categorySubscribers[cat.id] || 0}
-                    </span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="font-mono-num font-bold text-[#050C24] dark:text-white">
+                        {stats.categorySubscribers[cat.id] || 0}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={categoryBusyId === cat.id}
+                        onClick={() => void handleToggleCategory(cat.id, !cat.active)}
+                        className={`h-6 cursor-pointer rounded border px-2 text-[10px] font-semibold disabled:opacity-50 ${
+                          cat.active
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
+                            : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-cyan-500/20 dark:bg-[#050C24]'
+                        }`}
+                      >
+                        {cat.active ? 'Active' : 'Hidden'}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -927,6 +1057,23 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                                 <span>Source: {item.sourceName}</span>
                               </>
                             )}
+                            {item.isImportant && (
+                              <>
+                                <span>·</span>
+                                <span className="inline-flex items-center gap-0.5 font-bold text-amber-700 dark:text-amber-300">
+                                  <Star className="h-3 w-3" aria-hidden="true" />
+                                  Important
+                                </span>
+                              </>
+                            )}
+                            {item.isLatest && (
+                              <>
+                                <span>·</span>
+                                <span className="font-bold text-[#0891B2] dark:text-cyan-300">
+                                  Latest
+                                </span>
+                              </>
+                            )}
                           </div>
                           <h4 className="mt-1 font-display text-sm font-bold text-[#050C24] dark:text-white">
                             {item.title}
@@ -935,9 +1082,10 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                             {item.description.slice(0, 200)}
                             {item.description.length > 200 ? '…' : ''}
                           </p>
-                          {(item.department || item.lastDate || item.scheduledFor || typeof item.priceChangeNew === 'number') && (
+                          {(item.department || item.district || item.lastDate || item.scheduledFor || typeof item.priceChangeNew === 'number') && (
                             <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
                               {item.department && <span>Dept: {item.department}</span>}
+                              {item.district && <span>District: {item.district}</span>}
                               {item.lastDate && <span className="font-mono-num">Last Date: {item.lastDate}</span>}
                               {item.scheduledFor && (
                                 <span className="font-mono-num text-blue-700 dark:text-cyan-300">
@@ -1049,6 +1197,15 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                             >
                               <Send className="h-3 w-3" aria-hidden="true" />
                               <span>Send Again</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actionBusyId !== null}
+                              onClick={() => void handleLifecycleAction(item, 'unpublish')}
+                              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 px-2.5 text-xs font-semibold text-slate-600 hover:border-amber-400 dark:border-cyan-500/20 dark:text-slate-300"
+                            >
+                              <EyeOff className="h-3 w-3" aria-hidden="true" />
+                              <span>Unpublish</span>
                             </button>
                             <button
                               type="button"
@@ -1320,6 +1477,15 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                         />
                         <span>Fetch Check</span>
                       </button>
+                      <button
+                        type="button"
+                        disabled={actionBusyId !== null}
+                        onClick={() => void handleDeleteSource(src.id, src.name)}
+                        aria-label={`Remove ${src.name}`}
+                        className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50 dark:hover:bg-red-950/40"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -1538,7 +1704,35 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300">
-                    Eligibility / Age Limit
+                    District / Region (Bihar)
+                  </label>
+                  <select
+                    value={form.district || 'All Bihar'}
+                    onChange={(e) => setForm((f) => ({ ...f, district: e.target.value }))}
+                    className="mt-1 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-cyan-500/20 dark:bg-[#050C24] dark:text-white"
+                  >
+                    {BIHAR_DISTRICTS.map((dist) => (
+                      <option key={dist} value={dist}>
+                        {dist}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                    Age Limit (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.ageLimit || ''}
+                    onChange={(e) => setForm((f) => ({ ...f, ageLimit: e.target.value }))}
+                    placeholder="e.g. 18–37 Years (leave blank if not announced)"
+                    className="mt-1 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-cyan-500/20 dark:bg-[#050C24] dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                    Eligibility Details
                   </label>
                   <input
                     type="text"
@@ -1651,13 +1845,49 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                 </div>
                 <div>
                   <label className="block font-semibold text-slate-700 dark:text-slate-300">
-                    Official Notification PDF URL
+                    Official Notification PDF URL or Upload
+                  </label>
+                  <div className="mt-1 flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={form.officialPdfUrl || ''}
+                      onChange={(e) => setForm((f) => ({ ...f, officialPdfUrl: e.target.value }))}
+                      placeholder="https://.../notice.pdf or upload PDF"
+                      className="h-10 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-cyan-500/20 dark:bg-[#050C24] dark:text-white"
+                    />
+                    <label className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-slate-300 bg-slate-50 px-2.5 text-[11px] font-semibold text-slate-700 hover:border-[#1D4ED8] dark:border-cyan-500/25 dark:bg-[#0B1938] dark:text-cyan-200">
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{uploadingPdf ? 'Uploading...' : 'Upload PDF'}</span>
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        disabled={uploadingPdf}
+                        className="sr-only"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0] || null;
+                          void handleUploadPdf(file);
+                          e.target.value = '';
+                        }}
+                      />
+                    </label>
+                  </div>
+                  {form.uploadedPdfName && (
+                    <p className="mt-1 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
+                      Attached PDF: {form.uploadedPdfName}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                    Admit Card / Result Link (Optional)
                   </label>
                   <input
                     type="url"
-                    value={form.officialPdfUrl || ''}
-                    onChange={(e) => setForm((f) => ({ ...f, officialPdfUrl: e.target.value }))}
-                    placeholder="https://.../notice.pdf"
+                    value={form.admitCardResultUrl || ''}
+                    onChange={(e) =>
+                      setForm((f) => ({ ...f, admitCardResultUrl: e.target.value }))
+                    }
+                    placeholder="https://..."
                     className="mt-1 h-10 w-full rounded-xl border border-slate-300 bg-white px-3 text-xs dark:border-cyan-500/20 dark:bg-[#050C24] dark:text-white"
                   />
                 </div>
@@ -1682,9 +1912,49 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                   rows={4}
                   value={form.description}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                  placeholder="Enter verified instructions, required documents for form filling at NEHA ENTERPRISE, and summary..."
+                  placeholder="Enter verified summary and eligibility notes..."
                   className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 text-xs dark:border-cyan-500/20 dark:bg-[#050C24] dark:text-white"
                 />
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 dark:text-slate-300">
+                  Important Instructions / Required Documents (Optional)
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.importantInstructions || ''}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, importantInstructions: e.target.value }))
+                  }
+                  placeholder="Required documents for form filling at NEHA ENTERPRISE or official exam instructions..."
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-3 text-xs dark:border-cyan-500/20 dark:bg-[#050C24] dark:text-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-cyan-500/20 dark:bg-[#0B1938]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isLatest)}
+                    onChange={(e) => setForm((f) => ({ ...f, isLatest: e.target.checked }))}
+                    className="h-4 w-4 accent-[#1D4ED8]"
+                  />
+                  <span className="font-semibold text-slate-800 dark:text-slate-100">
+                    Mark as Latest Update
+                  </span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2.5 dark:border-amber-500/30 dark:bg-amber-950/30">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isImportant)}
+                    onChange={(e) => setForm((f) => ({ ...f, isImportant: e.target.checked }))}
+                    className="h-4 w-4 accent-amber-600"
+                  />
+                  <span className="font-semibold text-amber-900 dark:text-amber-200">
+                    Mark as Important Notification
+                  </span>
+                </label>
               </div>
 
               <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2.5 dark:border-emerald-500/30 dark:bg-emerald-950/30">
@@ -1779,10 +2049,17 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
             </p>
             <div className="mt-3 space-y-1 text-xs text-slate-600 dark:text-slate-300">
               {previewItem.department && <p>Department: {previewItem.department}</p>}
+              {previewItem.district && <p>District: {previewItem.district}</p>}
               {previewItem.qualification && <p>Qualification: {previewItem.qualification}</p>}
+              {previewItem.ageLimit && <p>Age Limit: {previewItem.ageLimit}</p>}
               {previewItem.vacancyInfo && <p>Vacancies: {previewItem.vacancyInfo}</p>}
               {previewItem.lastDate && <p>Last Date: {previewItem.lastDate}</p>}
               {previewItem.applicationFee && <p>Fee: {previewItem.applicationFee}</p>}
+              {previewItem.importantInstructions && (
+                <p className="whitespace-pre-line pt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  Instructions: {previewItem.importantInstructions}
+                </p>
+              )}
               {typeof previewItem.priceChangeNew === 'number' && (
                 <p className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-300">
                   <IndianRupee className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1795,7 +2072,7 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
               )}
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              {previewItem.officialSourceUrl && (
+              {isSafeHttpOrInternalPdfUrl(previewItem.officialSourceUrl) && (
                 <a
                   href={previewItem.officialSourceUrl}
                   target="_blank"
@@ -1806,7 +2083,7 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                   <span>Official Source</span>
                 </a>
               )}
-              {previewItem.officialPdfUrl && (
+              {isSafeHttpOrInternalPdfUrl(previewItem.officialPdfUrl) && (
                 <a
                   href={previewItem.officialPdfUrl}
                   target="_blank"
@@ -1817,7 +2094,18 @@ export const AdminNotificationCenter: React.FC<AdminNotificationCenterProps> = (
                   <span>PDF</span>
                 </a>
               )}
-              {previewItem.applicationUrl && (
+              {isSafeHttpOrInternalPdfUrl(previewItem.admitCardResultUrl) && (
+                <a
+                  href={previewItem.admitCardResultUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-8 items-center gap-1 rounded-lg border border-cyan-200 px-2.5 text-xs font-semibold text-[#0891B2]"
+                >
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  <span>Admit Card / Result</span>
+                </a>
+              )}
+              {isSafeHttpOrInternalPdfUrl(previewItem.applicationUrl) && (
                 <a
                   href={previewItem.applicationUrl}
                   target="_blank"
